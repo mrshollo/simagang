@@ -1,0 +1,238 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+enum Role {
+  SUPER_ADMIN
+  ADMIN_DINAS
+  MAHASISWA
+  ADMIN_KESBANGPOL
+}
+enum StatusDaftar {
+  PENDING
+  REVIEW
+  DITERIMA
+  DITOLAK
+  DIBATALKAN
+  DIPINDAHKAN
+  SELESAI
+}
+
+enum StatusPermohonan {
+  PENDING
+  DISETUJUI
+  DITOLAK
+}
+
+enum StatusPerizinan {
+  PENDING
+  REVIEW
+  DISETUJUI
+  DITOLAK
+}
+
+enum StatusMagang {
+  BELUM_MAGANG
+  AKTIF_MAGANG
+  SELESAI_MAGANG
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  password     String
+  namaLengkap  String
+  role         Role          @default(MAHASISWA)
+  nik          String?       @unique
+  asalKampus   String?
+  jurusan      String?
+  noTelp       String?       @unique
+  ttl          String?
+  fileCv       String?
+  fileSuratKampus String?
+  fileKtp      String?
+  fileKtm      String?
+  fotoProfile  String?
+  dinasId      String?
+  dinas        Dinas?        @relation(fields: [dinasId], references: [id])
+  pendaftaran  Pendaftaran[] 
+  permohonanPindah PermohonanPindah[]
+  statusMagang StatusMagang  @default(BELUM_MAGANG)
+  isVerified   Boolean       @default(false)
+  profileLogs  ProfileUpdateLog[]
+  authLogs     AuthLog[]
+  notifications Notification[]
+  createdAt    DateTime      @default(now())
+}
+
+enum AuthAction {
+  LOGIN
+  LOGOUT
+}
+
+model AuthLog {
+  id          String     @id @default(cuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action      AuthAction
+  ipAddress   String?
+  userAgent   String?    // e.g., Mozilla/5.0...
+  createdAt   DateTime   @default(now())
+}
+
+model VerificationToken {
+  id        String   @id @default(cuid())
+  email     String
+  token     String   @unique
+  expires   DateTime
+  createdAt DateTime @default(now())
+
+  @@unique([email, token])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  email     String
+  token     String   @unique
+  expires   DateTime
+  createdAt DateTime @default(now())
+
+  @@unique([email, token])
+}
+model Dinas {
+  id               String     @id @default(cuid())
+  namaDinas        String     
+  deskripsi        String?
+  logo             String?
+  kodeInstansi     String?    // Contoh: "DISKOMINFO" atau "KESBANGPOL"
+  formatNomorSurat String?    // Contoh: "800.2/{no}/{kode}/{tahun}"
+  namaKepalaDinas  String?
+  nipKepalaDinas   String?
+  jabatanKepalaDinas String?
+  pangkatKepalaDinas String?
+  counterSurat     Int        @default(0) // Untuk menyimpan nomor urut surat terakhir
+  admin            User[]
+  lowongan         Lowongan[]
+}
+model Lowongan {
+  id           String        @id @default(cuid())
+  posisi       String        
+  kuota        Int
+  deskripsi    String
+  isOpen       Boolean       @default(true)
+  dinasId      String
+  dinas        Dinas         @relation(fields: [dinasId], references: [id])
+  pendaftaran  Pendaftaran[]
+  permohonanAsal PermohonanPindah[] @relation("LowonganAsal")
+  permohonanTujuan PermohonanPindah[] @relation("LowonganTujuan")
+  createdAt    DateTime      @default(now())
+}
+model Pendaftaran {
+  id              String       @id @default(cuid())
+  fileCv          String       
+  fileSuratKampus String       
+  fileKtp         String?
+  fileKtm         String?
+  status          StatusDaftar @default(PENDING)
+  catatanDinas    String?      
+  tanggalMulai    DateTime?
+  tanggalSelesai  DateTime?
+  userId          String
+  user            User         @relation(fields: [userId], references: [id])
+  lowonganId      String
+  lowongan        Lowongan     @relation(fields: [lowonganId], references: [id])
+  perizinanKesbangpol PerizinanKesbangpol?
+  createdAt       DateTime     @default(now())
+}
+
+model ProfileUpdateLog {
+  id              String       @id @default(cuid())
+  userId          String
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dataSebelumnya  String       // Disimpan sebagai string JSON
+  dataBaru        String       // Disimpan sebagai string JSON
+  createdAt       DateTime     @default(now())
+}
+
+model PerizinanKesbangpol {
+  id                        String          @id @default(cuid())
+  pendaftaranId             String          @unique
+  pendaftaran               Pendaftaran     @relation(fields: [pendaftaranId], references: [id], onDelete: Cascade)
+  fileSuratPenerimaanDinas  String
+  fileKtm                   String
+  fileKtp                   String
+  fileSuratPernyataan       String
+  fileSuratDinasKesbangpol  String?
+  status                    StatusPerizinan @default(PENDING)
+  catatan                   String?
+  createdAt                 DateTime        @default(now())
+  updatedAt                 DateTime        @updatedAt
+}
+
+model PermohonanPindah {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id])
+  lowonganAsalId   String
+  lowonganAsal     Lowongan @relation("LowonganAsal", fields: [lowonganAsalId], references: [id])
+  lowonganTujuanId String
+  lowonganTujuan   Lowongan @relation("LowonganTujuan", fields: [lowonganTujuanId], references: [id])
+  alasan           String
+  status           StatusPermohonan @default(PENDING)
+  catatanDinas     String?
+  createdAt        DateTime @default(now())
+}
+
+model SystemConfig {
+  id                 Int      @id @default(1)
+  isRegistrationOpen Boolean  @default(true)
+  isMaintenanceMode  Boolean  @default(false)
+  announcementText   String?
+  announcementIsActive Boolean @default(false)
+  maxUploadSizeMb    Int      @default(5)
+  contactEmail       String?
+  contactPhone       String?
+  appLogo            String?
+  appName            String   @default("SIMAGANG")
+  appSubTitle        String   @default("Kab. Bekasi")
+  footerText         String   @default("Pemkab Bekasi Magang Portal © 2026")
+  seoTitle           String?  @default("SIMAGANG - Portal Magang Pemkab Bekasi")
+  seoDescription     String?  @default("Portal resmi pendaftaran magang Pemerintah Kabupaten Bekasi.")
+  seoKeywords        String?  @default("magang, pemkab bekasi, simagang, mahasiswa")
+  seoImage           String?
+  seoIndexingEnabled Boolean  @default(true)
+  smtpHost           String?
+  smtpPort           Int?
+  smtpUser           String?
+  smtpPass           String?
+  smtpSenderName     String?  @default("SIMAGANG")
+  mailAcceptedMessage     String?
+  mailRejectedMessage     String?
+  mailVerificationMessage String?
+  mailResetPasswordMessage String?
+  updatedAt          DateTime @updatedAt
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  link      String?  
+  createdAt DateTime @default(now())
+}
+
+model Faq {
+  id         String   @id @default(cuid())
+  pertanyaan String
+  jawaban    String
+  isActive   Boolean  @default(true)
+  urutan     Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}

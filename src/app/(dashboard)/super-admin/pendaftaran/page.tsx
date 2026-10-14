@@ -1,0 +1,196 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FileText, Download, Calendar, User, Briefcase, GraduationCap, Building2 } from "lucide-react";
+import prisma from "@/lib/prisma";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { ProsesModal } from "./proses-modal";
+import { SelesaiMagangBtn } from "./selesai-magang-btn";
+import { ClientSearch } from "../../mahasiswa/pendaftaran/client-search";
+import { PaginationControls } from "@/components/pagination-controls";
+
+export default async function PendaftaranSuperAdminPage(props: { searchParams: Promise<{ q?: string, page?: string }> }) {
+  const session = await getServerSession(authOptions);
+
+  if (!session || session.user.role !== "SUPER_ADMIN") {
+    redirect("/login");
+  }
+
+  const searchParams = await props.searchParams;
+  const rawQ = searchParams?.q || "";
+  const q = rawQ.substring(0, 50);
+
+  const page = Math.max(1, parseInt(searchParams?.page || "1") || 1);
+  const limit = 6;
+  const skip = (page - 1) * limit;
+
+  let whereCondition: any = {};
+  if (q) {
+    const statusMatch = ['PENDING', 'REVIEW', 'DITERIMA', 'DITOLAK'].includes(q.toUpperCase())
+      ? q.toUpperCase()
+      : undefined;
+
+    whereCondition = {
+      OR: [
+        { user: { namaLengkap: { contains: q, mode: 'insensitive' } } },
+        { user: { nik: { contains: q, mode: 'insensitive' } } },
+        { user: { asalKampus: { contains: q, mode: 'insensitive' } } },
+        { lowongan: { posisi: { contains: q, mode: 'insensitive' } } },
+        { lowongan: { dinas: { namaDinas: { contains: q, mode: 'insensitive' } } } },
+        ...(statusMatch ? [{ status: statusMatch }] : [])
+      ]
+    };
+  }
+
+  const [totalCount, pendaftaranList] = await Promise.all([
+    prisma.pendaftaran.count({ where: whereCondition }),
+    prisma.pendaftaran.findMany({
+      where: whereCondition,
+      include: {
+        user: true,
+        lowongan: {
+          include: { dinas: true }
+        }
+      },
+      orderBy: { createdAt: 'desc' },
+      skip,
+      take: limit
+    })
+  ]);
+
+  const totalPages = Math.ceil(totalCount / limit);
+
+  return (
+    <div className="space-y-8 w-full max-w-none pb-10">
+      <div className="flex flex-row items-center justify-between gap-4 w-full mb-2">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2 text-foreground">
+            <FileText className="h-6 w-6 text-indigo-500" /> Manajemen Pendaftaran
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Kelola permohonan magang dari seluruh pelamar ke semua instansi.
+          </p>
+        </div>
+        
+        {/* Real-time Client Search Form */}
+        <div className="w-[320px] shrink-0">
+          <ClientSearch initialQuery={q} />
+        </div>
+      </div>
+
+      {pendaftaranList.length === 0 ? (
+        <Card className="bg-card/50 border-dashed shadow-none rounded-3xl overflow-hidden">
+          <CardContent className="p-16 flex flex-col items-center justify-center text-center">
+            <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
+              <FileText className="h-10 w-10 text-muted-foreground/40" />
+            </div>
+            <h3 className="text-xl font-bold text-foreground mb-2">Belum ada pendaftar</h3>
+            <p className="text-muted-foreground max-w-md">
+              Belum ada pendaftar untuk lowongan magang manapun saat ini.
+            </p>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {pendaftaranList.map((p) => (
+            <Card key={p.id} className="bg-card/50 backdrop-blur-xl border-border/50 shadow-sm hover:shadow-md hover:border-indigo-500/30 transition-all duration-300 group overflow-hidden rounded-3xl flex flex-col">
+              <div className="p-6 flex-1 flex flex-col">
+                <div className="flex items-start justify-between gap-4 mb-4">
+                  <div className="p-3 bg-indigo-500/10 rounded-2xl text-indigo-600 dark:text-indigo-400 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300 shrink-0">
+                    <User className="w-5 h-5" />
+                  </div>
+                  <span className={`px-2.5 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider border shrink-0 ${
+                    p.status === "PENDING" ? "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-500" :
+                    p.status === "REVIEW" ? "bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-blue-500" :
+                    p.status === "SELESAI" ? "bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-500/10 dark:text-purple-500" :
+                    p.status === "DITERIMA" ? "bg-teal-100 text-teal-700 border-teal-200 dark:bg-teal-500/10 dark:text-teal-500" :
+                    "bg-red-100 text-red-700 border-red-200 dark:bg-red-500/10 dark:text-red-500"
+                  }`}>
+                    {p.status}
+                  </span>
+                </div>
+                
+                <h4 className="text-lg font-bold text-foreground mb-3 line-clamp-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                  {p.user.namaLengkap}
+                </h4>
+
+                <div className="flex items-center gap-2 mb-4 px-3 py-1.5 bg-blue-500/10 text-blue-600 rounded-lg w-fit text-xs font-semibold">
+                    <Building2 className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate max-w-[180px]" title={p.lowongan.dinas.namaDinas}>{p.lowongan.dinas.namaDinas}</span>
+                </div>
+                
+                <div className="space-y-2 text-sm text-muted-foreground mb-6 flex-1">
+                  <p className="flex items-start gap-2">
+                    <Briefcase className="w-4 h-4 text-foreground/40 shrink-0 mt-0.5" />
+                    <span className="line-clamp-2">{p.lowongan.posisi}</span>
+                  </p>
+                  <p className="flex items-start gap-2">
+                    <GraduationCap className="w-4 h-4 text-foreground/40 shrink-0 mt-0.5" />
+                    <span className="line-clamp-1">{p.user.asalKampus || "-"}</span>
+                  </p>
+                  {p.status === "DITERIMA" && p.tanggalMulai && p.tanggalSelesai && (
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/30 px-2.5 py-1.5 rounded-lg w-fit border border-teal-100 dark:border-teal-900/50 mt-2">
+                      <Calendar className="w-3.5 h-3.5" />
+                      {p.tanggalMulai.toLocaleDateString("id-ID", {day: 'numeric', month: 'short'})} — {p.tanggalSelesai.toLocaleDateString("id-ID", {day: 'numeric', month: 'short'})}
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-auto pt-4 border-t border-border/50">
+                  <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <a href={p.fileCv} target="_blank" rel="noreferrer" className="flex-1">
+                      <Button variant="outline" size="sm" className="w-full h-8 gap-1.5 text-[11px]" type="button">
+                        <Download className="h-3.5 w-3.5" /> CV
+                      </Button>
+                    </a>
+                    <a href={p.fileSuratKampus} target="_blank" rel="noreferrer" className="flex-1">
+                      <Button variant="outline" size="sm" className="w-full h-8 gap-1.5 text-[11px]" type="button">
+                        <Download className="h-3.5 w-3.5" /> Surat
+                      </Button>
+                    </a>
+                    {p.fileKtp && (
+                      <a href={p.fileKtp} target="_blank" rel="noreferrer" className="flex-1">
+                        <Button variant="outline" size="sm" className="w-full h-8 gap-1.5 text-[11px]" type="button">
+                          <Download className="h-3.5 w-3.5" /> KTP
+                        </Button>
+                      </a>
+                    )}
+                    {p.fileKtm && (
+                      <a href={p.fileKtm} target="_blank" rel="noreferrer" className="flex-1">
+                        <Button variant="outline" size="sm" className="w-full h-8 gap-1.5 text-[11px]" type="button">
+                          <Download className="h-3.5 w-3.5" /> KTM
+                        </Button>
+                      </a>
+                    )}
+                  </div>
+                  
+                  <div className="flex items-center gap-2">
+                    {["PENDING", "REVIEW", "DITERIMA"].includes(p.status) && (
+                      <div className="flex-1">
+                        <ProsesModal 
+                          pendaftaranId={p.id} 
+                          currentStatus={p.status} 
+                          currentCatatan={p.catatanDinas} 
+                        />
+                      </div>
+                    )}
+                    {(p.status === "DITERIMA" || p.status === "SELESAI") && (
+                      <div className="flex-1">
+                        <SelesaiMagangBtn pendaftaranId={p.id} statusPendaftaran={p.status} />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {totalPages > 1 && (
+        <PaginationControls currentPage={page} totalPages={totalPages} />
+      )}
+    </div>
+  );
+}
