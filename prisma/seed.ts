@@ -15,12 +15,12 @@ async function main() {
       password,
       namaLengkap: 'Super Administrator',
       role: 'SUPER_ADMIN',
+      isVerified: true,
     },
   })
   console.log('Super Admin created:', superAdmin.email)
 
   // 2. Create Dinas
-  // First check if it exists so we can use dynamic id if needed, or just create it with a fixed id.
   let dinasKominfo = await prisma.dinas.findFirst({
     where: { namaDinas: 'Diskominfosantik Kabupaten Bekasi' }
   })
@@ -30,6 +30,9 @@ async function main() {
       data: {
         namaDinas: 'Diskominfosantik Kabupaten Bekasi',
         deskripsi: 'Dinas Komunikasi, Informatika, Persandian dan Statistik',
+        kodeInstansi: 'DISKOMINFO',
+        formatNomorSurat: '800.2/{no}/{kode}/{tahun}',
+        jabatanKepalaDinas: 'Kepala Dinas Komunikasi, Informatika, Persandian dan Statistik',
       },
     })
   }
@@ -45,6 +48,7 @@ async function main() {
       namaLengkap: 'Admin Kominfo',
       role: 'ADMIN_DINAS',
       dinasId: dinasKominfo.id,
+      isVerified: true,
     },
   })
   console.log('Admin Dinas created:', adminDinas.email)
@@ -58,6 +62,7 @@ async function main() {
       password,
       namaLengkap: 'Budi Mahasiswa',
       role: 'MAHASISWA',
+      isVerified: true,
     },
   })
   console.log('Mahasiswa created:', mahasiswa.email)
@@ -72,6 +77,9 @@ async function main() {
       data: {
         namaDinas: 'Badan Kesatuan Bangsa dan Politik Kabupaten Bekasi',
         deskripsi: 'Badan Kesatuan Bangsa dan Politik',
+        kodeInstansi: 'BAKESBANGPOL',
+        formatNomorSurat: '070/{no}/{kode}/{tahun}',
+        jabatanKepalaDinas: 'Kepala Badan Kesatuan Bangsa dan Politik',
       },
     })
   }
@@ -87,6 +95,7 @@ async function main() {
       namaLengkap: 'Admin Kesbangpol',
       role: 'ADMIN_KESBANGPOL',
       dinasId: dinasKesbangpol.id,
+      isVerified: true,
     },
   })
   console.log('Admin Kesbangpol created:', adminKesbangpol.email)
@@ -107,6 +116,65 @@ async function main() {
       }
     })
     console.log('Sample Lowongan created:', lowongan.posisi)
+  }
+
+  // 6. Create Default SystemConfig (Branding, SEO, Email Theme, Registration)
+  const systemConfig = await prisma.systemConfig.upsert({
+    where: { id: 1 },
+    update: {},
+    create: {
+      id: 1,
+      isRegistrationOpen: true,
+      isMaintenanceMode: false,
+      announcementIsActive: false,
+      maxUploadSizeMb: 5,
+      contactEmail: 'diskominfosantik@bekasikab.go.id',
+      appName: 'SIMAGANG',
+      appSubTitle: 'Kab. Bekasi',
+      footerText: 'Pemkab Bekasi Magang Portal © 2026',
+      seoTitle: 'SIMAGANG - Portal Magang Pemerintah Kabupaten Bekasi',
+      seoDescription: 'Portal resmi pendaftaran dan manajemen program magang/PKL Pemerintah Kabupaten Bekasi.',
+      seoKeywords: 'magang, pkl, pemkab bekasi, simagang, mahasiswa, kabupaten bekasi',
+      seoIndexingEnabled: true,
+      seoAuthor: 'Pemerintah Kabupaten Bekasi',
+      smtpSenderName: 'SIMAGANG Pemkab Bekasi',
+      mailTheme: 'emerald',
+    },
+  })
+  console.log('SystemConfig ready:', systemConfig.appName)
+
+  // 7. Create Sample FAQs
+  const faqCount = await prisma.faq.count()
+  if (faqCount === 0) {
+    await prisma.faq.createMany({
+      data: [
+        {
+          pertanyaan: 'Bagaimana cara mendaftar magang di SIMAGANG?',
+          jawaban: 'Buat akun sebagai Mahasiswa/Siswa, lengkapi biodata dan unggah berkas wajib (CV & Surat Pengantar Kampus/Sekolah) pada menu Profil, lalu pilih lowongan dinas yang tersedia dan klik Lamar.',
+          isActive: true,
+          urutan: 1,
+        },
+        {
+          pertanyaan: 'Dokumen apa saja yang perlu disiapkan?',
+          jawaban: 'Siapkan CV terbaru, Surat Pengantar resmi dari kampus/sekolah, KTP, dan KTM/Kartu Pelajar dalam format PDF atau gambar sesuai batas ukuran maksimal upload.',
+          isActive: true,
+          urutan: 2,
+        },
+        {
+          pertanyaan: 'Apakah perlu mengurus surat izin Bakesbangpol?',
+          jawaban: 'Ya. Setelah lamaran dinyatakan DITERIMA oleh dinas tujuan, peserta dapat mengunduh Surat Penerimaan Dinas dan mengajukan penerbitan Surat Izin Bakesbangpol langsung melalui portal.',
+          isActive: true,
+          urutan: 3,
+        },
+        {
+          pertanyaan: 'Apakah program magang ini dipungut biaya?',
+          jawaban: 'Tidak. Seluruh proses pendaftaran, verifikasi, hingga penerbitan surat izin magang melalui SIMAGANG Pemerintah Kabupaten Bekasi sepenuhnya gratis.',
+          isActive: true,
+          urutan: 4,
+        },
+      ],
+    })
+    console.log('Sample FAQs created (4 items)')
   }
 }
 

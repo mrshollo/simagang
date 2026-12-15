@@ -74,7 +74,7 @@ Pastikan service PostgreSQL sudah berjalan dan database target sudah dibuat, lal
 npx prisma generate
 npx prisma db push
 ```
-Selanjutnya, isi data awal (*Super Admin, Admin Dinas, Admin Kesbangpol, Mahasiswa contoh, dan lowongan contoh*) menggunakan `prisma/seed.ts`:
+Selanjutnya, isi data awal (*Super Admin, Admin Dinas, Admin Kesbangpol, Mahasiswa contoh, lowongan contoh, konfigurasi sistem/SEO default, dan contoh FAQ*) menggunakan `prisma/seed.ts`:
 ```bash
 npx prisma db seed
 ```
