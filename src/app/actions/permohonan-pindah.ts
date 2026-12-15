@@ -11,14 +11,19 @@ import { sendPermohonanPindahEmail } from "@/lib/mail";
 export async function getLowonganForPindah(dinasId: string, currentLowonganId: string) {
   const session = await getServerSession(authOptions);
 
-  if (!session || !session.user || session.user.role !== "MAHASISWA") {
+  if (!session || !session.user || !["MAHASISWA", "ADMIN_DINAS", "ADMIN_KESBANGPOL", "SUPER_ADMIN"].includes(session.user.role)) {
     return { error: "Akses ditolak." };
+  }
+
+  // Jika admin dinas, pastikan dinasId sesuai
+  if (["ADMIN_DINAS", "ADMIN_KESBANGPOL"].includes(session.user.role) && session.user.dinasId && session.user.dinasId !== dinasId) {
+    return { error: "Akses ditolak. Anda hanya dapat melihat lowongan pada dinas Anda." };
   }
 
   try {
     const lowongan = await prisma.lowongan.findMany({
       where: {
-        dinasId: dinasId,
+        dinasId: dinasId, // WAJIB DI DINAS YANG SAMA
         isOpen: true,
         kuota: { gt: 0 },
         id: { not: currentLowonganId }
@@ -270,5 +275,146 @@ export async function prosesPermohonanPindah(data: {
     revalidatePath("/admin-dinas/permohonan-pindah");
     revalidatePath("/admin-dinas/pendaftaran");
     revalidatePath("/mahasiswa/pendaftaran");
+  }
+}
+
+export async function adminPindahDivisi(data: {
+  pendaftaranId: string;
+  lowonganTujuanId: string;
+  catatan?: string;
+}) {
+  const session = await getServerSession(authOptions);
+
+  if (!session || !["ADMIN_DINAS", "ADMIN_KESBANGPOL", "SUPER_ADMIN"].includes(session.user.role)) {
+    return { error: "Akses ditolak. Fitur ini hanya untuk Admin." };
+  }
+
+  try {
+    const pendaftaran = await prisma.pendaftaran.findUnique({
+      where: { id: data.pendaftaranId },
+      include: {
+        user: true,
+        lowongan: {
+          include: { dinas: true }
+        }
+      }
+    });
+
+    if (!pendaftaran || pendaftaran.status !== "DITERIMA") {
+      return { error: "Data pendaftaran tidak valid atau status peserta bukan DITERIMA." };
+    }
+
+    // Validasi otorisasi Admin Dinas
+    if (["ADMIN_DINAS", "ADMIN_KESBANGPOL"].includes(session.user.role)) {
+      if (session.user.dinasId !== pendaftaran.lowongan.dinasId) {
+        return { error: "Akses ditolak. Anda hanya dapat memindahkan peserta di instansi Anda sendiri." };
+      }
+    }
+
+    if (pendaftaran.lowonganId === data.lowonganTujuanId) {
+      return { error: "Divisi tujuan sama dengan divisi saat ini." };
+    }
+
+    const lowonganTujuan = await prisma.lowongan.findUnique({
+      where: { id: data.lowonganTujuanId },
+      include: { dinas: true }
+    });
+
+    if (!lowonganTujuan) {
+      return { error: "Divisi tujuan tidak ditemukan." };
+    }
+
+    // ATURAN KETAT: PERPINDAHAN HANYA BISA DI DINAS YANG SAMA
+    if (pendaftaran.lowongan.dinasId !== lowonganTujuan.dinasId) {
+      return { error: "Perpindahan divisi hanya diperbolehkan di instansi / dinas yang sama." };
+    }
+
+    if (lowonganTujuan.kuota <= 0) {
+      return { error: "Kuota untuk divisi tujuan sudah penuh." };
+    }
+
+    await prisma.$transaction(async (tx) => {
+      // 1. Ubah status pendaftaran lama menjadi DIPINDAHKAN
+      await tx.pendaftaran.update({
+        where: { id: pendaftaran.id },
+        data: {
+          status: "DIPINDAHKAN",
+          catatanDinas: `Dipindahkan oleh Admin ke divisi ${lowonganTujuan.posisi}. Catatan: ${data.catatan || "-"}`
+        }
+      });
+
+      // 2. Buat pendaftaran baru di divisi tujuan
+      await tx.pendaftaran.create({
+        data: {
+          userId: pendaftaran.userId,
+          lowonganId: data.lowonganTujuanId,
+          status: "DITERIMA",
+          fileCv: pendaftaran.fileCv,
+          fileSuratKampus: pendaftaran.fileSuratKampus,
+          fileKtp: pendaftaran.fileKtp,
+          fileKtm: pendaftaran.fileKtm,
+          tanggalMulai: pendaftaran.tanggalMulai,
+          tanggalSelesai: pendaftaran.tanggalSelesai,
+          catatanDinas: `Dipindahkan oleh Admin dari divisi ${pendaftaran.lowongan.posisi}. Catatan: ${data.catatan || "-"}`
+        }
+      });
+
+      // 3. Update Kuota
+      await tx.lowongan.update({
+        where: { id: pendaftaran.lowonganId },
+        data: { kuota: { increment: 1 } }
+      });
+
+      await tx.lowongan.update({
+        where: { id: data.lowonganTujuanId },
+        data: { kuota: { decrement: 1 } }
+      });
+
+      // 4. Catat permohonan pindah untuk riwayat dan audit log
+      await tx.permohonanPindah.create({
+        data: {
+          userId: pendaftaran.userId,
+          lowonganAsalId: pendaftaran.lowonganId,
+          lowonganTujuanId: data.lowonganTujuanId,
+          alasan: `Dipindahkan langsung oleh Admin. Catatan: ${data.catatan || "-"}`,
+          status: "DISETUJUI",
+          catatanDinas: data.catatan || "Diproses langsung oleh Admin"
+        }
+      });
+    });
+
+    // In-app notification
+    await prisma.notification.create({
+      data: {
+        userId: pendaftaran.userId,
+        title: "Perpindahan Divisi Oleh Admin",
+        message: `Anda telah dipindahkan oleh Admin dari divisi ${pendaftaran.lowongan.posisi} ke divisi ${lowonganTujuan.posisi} di ${pendaftaran.lowongan.dinas?.namaDinas}.${data.catatan ? ' Catatan: ' + data.catatan : ''}`,
+        link: "/mahasiswa/pendaftaran"
+      }
+    });
+
+    // Email notification
+    if (pendaftaran.user.email) {
+      sendPermohonanPindahEmail({
+        email: pendaftaran.user.email,
+        namaMhs: pendaftaran.user.namaLengkap || "Peserta Magang",
+        status: "DISETUJUI",
+        lowonganAsal: pendaftaran.lowongan.posisi,
+        lowonganTujuan: lowonganTujuan.posisi,
+        namaDinas: pendaftaran.lowongan.dinas?.namaDinas || "Instansi",
+        catatan: data.catatan ? `(Oleh Admin) ${data.catatan}` : "Dipindahkan langsung oleh Admin Instansi",
+      }).catch((err) => console.error("Error sending admin pindah divisi email:", err));
+    }
+
+    revalidatePath("/admin-dinas/pendaftaran");
+    revalidatePath("/admin-dinas/permohonan-pindah");
+    revalidatePath("/super-admin/pendaftaran");
+    revalidatePath("/mahasiswa/pendaftaran");
+    revalidatePath("/mahasiswa/permohonan-pindah");
+
+    return { success: true };
+  } catch (error) {
+    console.error(error);
+    return { error: "Gagal memproses perpindahan divisi oleh admin." };
   }
 }

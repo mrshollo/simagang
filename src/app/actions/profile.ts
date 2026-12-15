@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
+import bcrypt from "bcryptjs";
 
 export async function updateProfile(formData: FormData) {
   const session = await getServerSession(authOptions);
@@ -15,6 +16,7 @@ export async function updateProfile(formData: FormData) {
   const nik = formData.get("nik") as string;
   const asalKampus = formData.get("asalKampus") as string;
   const jurusan = formData.get("jurusan") as string;
+  const jenjangPendidikan = (formData.get("jenjangPendidikan") as string) || "S1";
   const noTelp = formData.get("noTelp") as string;
   const namaLengkap = formData.get("namaLengkap") as string;
   const ttl = formData.get("ttl") as string;
@@ -78,6 +80,7 @@ export async function updateProfile(formData: FormData) {
       nik,
       asalKampus,
       jurusan,
+      jenjangPendidikan,
       noTelp,
       namaLengkap,
       ttl,
@@ -100,11 +103,37 @@ export async function updateProfile(formData: FormData) {
       },
     });
 
+    // Batasi riwayat profil maksimal 5 catatan terakhir
+    await pruneProfileLogs(session.user.id, 5);
+
     revalidatePath("/mahasiswa/profile");
+    revalidatePath("/mahasiswa/profile/logs");
     return { success: true };
   } catch (error) {
     console.error(error);
     return { error: "Gagal menyimpan profil." };
+  }
+}
+
+/**
+ * Membatasi riwayat pembaruan profil agar maksimal 5 catatan terakhir
+ */
+async function pruneProfileLogs(userId: string, maxLogs = 5) {
+  try {
+    const logs = await prisma.profileUpdateLog.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      select: { id: true }
+    });
+
+    if (logs.length > maxLogs) {
+      const logsToDelete = logs.slice(maxLogs);
+      await prisma.profileUpdateLog.deleteMany({
+        where: { id: { in: logsToDelete.map(l => l.id) } }
+      });
+    }
+  } catch (err) {
+    console.error("Gagal membersihkan riwayat profil lama:", err);
   }
 }
 
@@ -120,22 +149,47 @@ export async function updateFileDirectly(fieldName: "fileCv" | "fileSuratKampus"
       where: { id: session.user.id },
     });
 
-    const dataBaru = { [fieldName]: fileUrl };
+    if (!currentUser) return { error: "User tidak ditemukan." };
+
+    // Hindari log duplikat jika file url tidak berubah
+    if ((currentUser as any)[fieldName] === fileUrl) {
+      return { success: true };
+    }
+
+    const fieldLabels: Record<string, string> = {
+      fileCv: "Curriculum Vitae (CV)",
+      fileSuratKampus: "Surat Pengantar Sekolah/Kampus",
+      fileKtp: "KTP",
+      fileKtm: "KTM / Kartu Pelajar",
+      fotoProfile: "Foto Profil"
+    };
+
+    const dataBaru = { 
+      [fieldName]: fileUrl,
+      fileType: fieldName,
+      fileLabel: fieldLabels[fieldName] || fieldName,
+      action: "UPDATE_FILE",
+      updatedAt: new Date().toISOString()
+    };
 
     await prisma.user.update({
       where: { id: session.user.id },
       data: {
-        ...dataBaru,
-        profileLogs: currentUser ? {
+        [fieldName]: fileUrl,
+        profileLogs: {
           create: {
             dataSebelumnya: JSON.stringify(currentUser),
             dataBaru: JSON.stringify(dataBaru),
           }
-        } : undefined
+        }
       },
     });
 
-    revalidatePath("/mahasiswa/");
+    // Batasi riwayat profil hanya 5 catatan terbaru
+    await pruneProfileLogs(session.user.id, 5);
+
+    revalidatePath("/mahasiswa/profile");
+    revalidatePath("/mahasiswa/profile/logs");
     return { success: true };
   } catch (error) {
     console.error(error);
@@ -180,16 +234,153 @@ export async function revertProfile(logId: string) {
         profileLogs: {
           create: {
             dataSebelumnya: JSON.stringify(currentUser),
-            dataBaru: JSON.stringify({ ...validData, revertedFrom: logId }),
+            dataBaru: JSON.stringify({ ...validData, revertedFrom: logId, action: "REVERT" }),
           }
         }
       },
     });
 
+    // Batasi riwayat profil maksimal 5 catatan
+    await pruneProfileLogs(session.user.id, 5);
+
     revalidatePath("/mahasiswa/profile");
+    revalidatePath("/mahasiswa/profile/logs");
     return { success: true };
   } catch (error) {
     console.error(error);
     return { error: "Gagal me-revert profil." };
   }
 }
+
+export async function changePasswordAction(data: {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}) {
+  const session = await getServerSession(authOptions);
+
+  if (!session || !session.user || !session.user.id) {
+    return { error: "Sesi Anda telah berakhir. Silakan login kembali." };
+  }
+
+  const { currentPassword, newPassword, confirmPassword } = data;
+
+  if (!currentPassword || !newPassword || !confirmPassword) {
+    return { error: "Semua kolom kata sandi wajib diisi." };
+  }
+
+  if (newPassword.length < 8) {
+    return { error: "Kata sandi baru minimal harus 8 karakter." };
+  }
+
+  if (newPassword !== confirmPassword) {
+    return { error: "Konfirmasi kata sandi baru tidak cocok." };
+  }
+
+  if (currentPassword === newPassword) {
+    return { error: "Kata sandi baru tidak boleh sama dengan kata sandi saat ini." };
+  }
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: session.user.id },
+    });
+
+    if (!user) {
+      return { error: "Pengguna tidak ditemukan." };
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+    if (!isMatch) {
+      return { error: "Kata sandi saat ini yang Anda masukkan tidak sesuai." };
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { password: hashedPassword },
+    });
+
+    try {
+      await prisma.notification.create({
+        data: {
+          userId: user.id,
+          title: "Kata Sandi Berhasil Diperbarui",
+          message: "Kata sandi akun Anda telah berhasil diperbarui. Jika Anda merasa tidak melakukan perubahan ini, segera hubungi admin.",
+        },
+      });
+    } catch {
+      // Ignored
+    }
+
+    revalidatePath("/mahasiswa/profile");
+    revalidatePath("/admin-dinas/profile");
+
+    return { success: true, message: "Kata sandi berhasil diperbarui!" };
+  } catch (error) {
+    console.error("Change password error:", error);
+    return { error: "Terjadi kesalahan server saat memperbarui kata sandi." };
+  }
+}
+
+export async function updateAdminProfile(data: {
+  namaLengkap: string;
+  noTelp?: string;
+  fotoProfile?: string;
+}) {
+  const session = await getServerSession(authOptions);
+
+  if (!session || !session.user || !session.user.id) {
+    return { error: "Anda belum login." };
+  }
+
+  if (!["ADMIN_DINAS", "ADMIN_KESBANGPOL", "SUPER_ADMIN"].includes(session.user.role)) {
+    return { error: "Akses ditolak." };
+  }
+
+  const { namaLengkap, noTelp, fotoProfile } = data;
+
+  if (!namaLengkap || namaLengkap.trim().length === 0) {
+    return { error: "Nama lengkap tidak boleh kosong." };
+  }
+
+  if (namaLengkap.length > 100) {
+    return { error: "Nama terlalu panjang (maks 100 karakter)." };
+  }
+
+  if (noTelp && noTelp.trim() !== "") {
+    if (!/^(\+62|62|08)\d{7,12}$/.test(noTelp.trim())) {
+      return { error: "Nomor WhatsApp tidak valid. Gunakan format: 08xxx atau +62xxx." };
+    }
+
+    const existingWa = await prisma.user.findFirst({
+      where: {
+        noTelp: noTelp.trim(),
+        id: { not: session.user.id },
+      },
+    });
+
+    if (existingWa) {
+      return { error: "Nomor WhatsApp sudah digunakan oleh pengguna lain." };
+    }
+  }
+
+  try {
+    await prisma.user.update({
+      where: { id: session.user.id },
+      data: {
+        namaLengkap: namaLengkap.trim(),
+        noTelp: noTelp && noTelp.trim() !== "" ? noTelp.trim() : null,
+        ...(fotoProfile !== undefined && { fotoProfile }),
+      },
+    });
+
+    revalidatePath("/admin-dinas/profile");
+    return { success: true, message: "Profil berhasil diperbarui!" };
+  } catch (error) {
+    console.error("Update admin profile error:", error);
+    return { error: "Gagal memperbarui profil." };
+  }
+}
+

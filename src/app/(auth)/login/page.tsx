@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Building2, ShieldCheck, UserCheck, GraduationCap, ArrowLeft, Eye, EyeOff, Lock, Mail, Sparkles, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { resendVerificationEmailAction, requestPasswordResetAction } from "@/app/actions/auth";
+import { resendVerificationEmailAction } from "@/app/actions/auth";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export default function LoginPage() {
@@ -24,12 +24,6 @@ export default function LoginPage() {
   const [resendEmail, setResendEmail] = useState("");
   const [resendLoading, setResendLoading] = useState(false);
   const [resendMessage, setResendMessage] = useState({ type: "", text: "" });
-
-  // Forgot Password State
-  const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
-  const [forgotEmail, setForgotEmail] = useState("");
-  const [forgotLoading, setForgotLoading] = useState(false);
-  const [forgotMessage, setForgotMessage] = useState({ type: "", text: "" });
 
   const [appLogo, setAppLogo] = useState<string | null>(null);
 
@@ -103,26 +97,6 @@ export default function LoginPage() {
       setResendMessage({ type: "success", text: "Email verifikasi berhasil dikirim! Silakan periksa kotak masuk atau spam Anda." });
     }
     setResendLoading(false);
-  };
-
-  const handleForgotSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!forgotEmail || !forgotEmail.trim()) {
-      setForgotMessage({ type: "error", text: "Silakan masukkan alamat email Anda." });
-      return;
-    }
-    setForgotLoading(true);
-    setForgotMessage({ type: "", text: "" });
-    const res = await requestPasswordResetAction(forgotEmail);
-    if (res.error) {
-      setForgotMessage({ type: "error", text: res.error });
-    } else {
-      setForgotMessage({
-        type: "success",
-        text: "Tautan reset kata sandi berhasil dikirim! Silakan periksa kotak masuk atau spam email Anda.",
-      });
-    }
-    setForgotLoading(false);
   };
 
   return (
@@ -225,17 +199,12 @@ export default function LoginPage() {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label htmlFor="password" className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Kata Sandi</Label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setForgotEmail(email);
-                    setForgotMessage({ type: "", text: "" });
-                    setIsForgotModalOpen(true);
-                  }}
+                <Link
+                  href="/lupa-password"
                   className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
                 >
                   Lupa kata sandi?
-                </button>
+                </Link>
               </div>
               <div className="relative group">
                 <Lock className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground transition-colors group-focus-within:text-emerald-500" />
@@ -331,79 +300,6 @@ export default function LoginPage() {
                 >
                   {resendLoading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
                   Kirim Ulang
-                </Button>
-              </div>
-            </form>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Forgot Password Dialog */}
-      <Dialog open={isForgotModalOpen} onOpenChange={setIsForgotModalOpen}>
-        <DialogContent className="sm:max-w-md rounded-2xl p-0 overflow-hidden border-0 shadow-2xl">
-          <div className="p-6 pt-8 bg-background">
-            <DialogHeader className="mb-6 text-left">
-              <div className="w-12 h-12 rounded-full bg-emerald-500/10 flex items-center justify-center mb-4">
-                <Lock className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
-              </div>
-              <DialogTitle className="text-2xl font-bold text-foreground">Lupa Kata Sandi?</DialogTitle>
-              <DialogDescription className="text-sm text-muted-foreground mt-2">
-                Masukkan email akun Anda. Kami akan mengirimkan tautan untuk mengatur ulang kata sandi Anda.
-              </DialogDescription>
-            </DialogHeader>
-
-            <form onSubmit={handleForgotSubmit} className="space-y-4">
-              {forgotMessage.text && (
-                <div
-                  className={`p-4 rounded-xl text-sm font-medium flex items-start gap-3 ${
-                    forgotMessage.type === "success"
-                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
-                      : "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400"
-                  }`}
-                >
-                  {forgotMessage.type === "success" ? (
-                    <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
-                  ) : (
-                    <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
-                  )}
-                  <p>{forgotMessage.text}</p>
-                </div>
-              )}
-
-              <div className="space-y-2">
-                <Label htmlFor="forgotEmail" className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                  Alamat Email Akun
-                </Label>
-                <div className="relative">
-                  <Mail className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="forgotEmail"
-                    type="email"
-                    value={forgotEmail}
-                    onChange={(e) => setForgotEmail(e.target.value)}
-                    className="pl-10 h-12 bg-muted/50 border-transparent focus:bg-background focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 rounded-xl"
-                    placeholder="nama@email.com"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-3 pt-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setIsForgotModalOpen(false)}
-                  className="rounded-xl h-11 px-6 border-border"
-                >
-                  Batal
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={forgotLoading}
-                  className="rounded-xl h-11 px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md shadow-emerald-600/20"
-                >
-                  {forgotLoading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                  Kirim Tautan Reset
                 </Button>
               </div>
             </form>

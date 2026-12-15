@@ -31,16 +31,17 @@ export default async function LowonganSuperAdminPage() {
 
   return (
     <div className="space-y-8 w-full max-w-none pb-10">
-      <div className="flex flex-row justify-between items-center w-full gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2 text-foreground">
-            <Briefcase className="h-6 w-6 text-indigo-500" /> Manajemen Lowongan
+      <div className="flex flex-wrap items-center justify-between gap-4 w-full mb-2">
+        <div className="text-left flex-1 min-w-[260px]">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2 text-foreground">
+            <Briefcase className="h-5 w-5 sm:h-6 sm:w-6 text-indigo-500 shrink-0" /> 
+            <span>Manajemen Lowongan</span>
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
             Kelola daftar lowongan magang dari seluruh Dinas/Instansi.
           </p>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto shrink-0 justify-end">
           <LowonganExportImport lowonganList={lowonganList} dinasList={dinasList} />
           <LowonganFormModal dinasList={dinasList} />
         </div>

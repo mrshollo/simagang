@@ -52,6 +52,14 @@ export async function updateSystemConfig(formData: FormData) {
     const seoDescription = formData.get("seoDescription") as string;
     const seoKeywords = formData.get("seoKeywords") as string;
     const seoIndexingEnabled = formData.get("seoIndexingEnabled") !== "false";
+    const googleSiteVerification = (formData.get("googleSiteVerification") as string) || null;
+    const bingSiteVerification = (formData.get("bingSiteVerification") as string) || null;
+    const googleAnalyticsId = (formData.get("googleAnalyticsId") as string) || null;
+    const googleTagManagerId = (formData.get("googleTagManagerId") as string) || null;
+    const seoCanonicalUrl = (formData.get("seoCanonicalUrl") as string) || null;
+    const seoAuthor = (formData.get("seoAuthor") as string) || "Pemerintah Kabupaten Bekasi";
+    const customHeadScripts = (formData.get("customHeadScripts") as string) || null;
+
     const smtpHost = formData.get("smtpHost") as string;
     const smtpPort = formData.get("smtpPort") ? parseInt(formData.get("smtpPort") as string) : null;
     const smtpUser = formData.get("smtpUser") as string;
@@ -63,6 +71,7 @@ export async function updateSystemConfig(formData: FormData) {
     const mailRejectedMessage = (formData.get("mailRejectedMessage") as string) || null;
     const mailVerificationMessage = (formData.get("mailVerificationMessage") as string) || null;
     const mailResetPasswordMessage = (formData.get("mailResetPasswordMessage") as string) || null;
+    const mailTheme = (formData.get("mailTheme") as string) || "emerald";
 
     const dataToSave = {
       isRegistrationOpen,
@@ -80,6 +89,13 @@ export async function updateSystemConfig(formData: FormData) {
       seoKeywords,
       seoImage,
       seoIndexingEnabled,
+      seoCanonicalUrl,
+      seoAuthor,
+      googleSiteVerification,
+      bingSiteVerification,
+      googleAnalyticsId,
+      googleTagManagerId,
+      customHeadScripts,
       smtpHost,
       smtpPort,
       smtpUser,
@@ -90,6 +106,7 @@ export async function updateSystemConfig(formData: FormData) {
       mailRejectedMessage,
       mailVerificationMessage,
       mailResetPasswordMessage,
+      mailTheme,
     };
 
     await prisma.systemConfig.upsert({

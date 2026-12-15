@@ -49,6 +49,7 @@ model User {
   nik          String?       @unique
   asalKampus   String?
   jurusan      String?
+  jenjangPendidikan String?   @default("S1")
   noTelp       String?       @unique
   ttl          String?
   fileCv       String?
@@ -204,6 +205,13 @@ model SystemConfig {
   seoKeywords        String?  @default("magang, pemkab bekasi, simagang, mahasiswa")
   seoImage           String?
   seoIndexingEnabled Boolean  @default(true)
+  seoCanonicalUrl    String?
+  seoAuthor          String?  @default("Pemerintah Kabupaten Bekasi")
+  googleSiteVerification String?
+  bingSiteVerification   String?
+  googleAnalyticsId      String?
+  googleTagManagerId     String?
+  customHeadScripts      String?
   smtpHost           String?
   smtpPort           Int?
   smtpUser           String?
@@ -213,6 +221,7 @@ model SystemConfig {
   mailRejectedMessage     String?
   mailVerificationMessage String?
   mailResetPasswordMessage String?
+  mailTheme               String?  @default("emerald")
   updatedAt          DateTime @updatedAt
 }
 

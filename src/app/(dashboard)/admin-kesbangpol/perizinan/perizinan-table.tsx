@@ -23,14 +23,14 @@ export function PerizinanTable({ initialData }: { initialData: any[] }) {
     <Card className="bg-card shadow-sm border-border">
       <CardContent className="p-0">
         <div className="p-4 border-b border-border flex flex-wrap gap-4 justify-between items-center bg-muted/20">
-          <div className="relative max-w-sm w-full">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <div className="flex items-center max-w-sm w-full h-10 bg-background rounded-xl border border-border focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 px-3 transition-all">
+            <Search className="h-4 w-4 text-muted-foreground shrink-0 mr-2.5 pointer-events-none" />
             <input 
               type="text" 
               placeholder="Cari nama atau kampus..." 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+              className="flex-1 w-full h-full bg-transparent border-none outline-none text-sm text-foreground placeholder:text-muted-foreground min-w-0"
             />
           </div>
         </div>
@@ -132,10 +132,14 @@ function ReviewModal({ selected, onClose, onUpdated }: { selected: any, onClose:
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-xs text-muted-foreground font-semibold uppercase mb-1">Data Mahasiswa</p>
+              <p className="text-xs text-muted-foreground font-semibold uppercase mb-1">
+                Data {selected.pendaftaran.user.jenjangPendidikan === "SMK" ? "Siswa SMK" : "Peserta / Mahasiswa"}
+              </p>
               <p className="font-bold">{selected.pendaftaran.user.namaLengkap}</p>
               <p className="text-sm text-muted-foreground">{selected.pendaftaran.user.asalKampus}</p>
-              <p className="text-sm text-muted-foreground">{selected.pendaftaran.user.jurusan}</p>
+              <p className="text-sm text-muted-foreground font-medium text-emerald-600 dark:text-emerald-400">
+                {selected.pendaftaran.user.jenjangPendidikan || "S1"} • {selected.pendaftaran.user.jurusan}
+              </p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground font-semibold uppercase mb-1">Tujuan Magang</p>

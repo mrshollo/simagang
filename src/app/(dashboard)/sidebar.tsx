@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Users, Building2, Briefcase, FileText, ShieldCheck, UserCheck, GraduationCap, ChevronRight, X, History, ArrowRightLeft, Settings, HelpCircle } from "lucide-react";
+import { LayoutDashboard, Users, Building2, Briefcase, FileText, ShieldCheck, UserCheck, GraduationCap, ChevronRight, X, History, ArrowRightLeft, Settings, HelpCircle, UserCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -41,7 +41,9 @@ export default function Sidebar({ role, isMobile, onClose, appLogo, appName, app
       { name: "Overview", href: "/admin-dinas", icon: LayoutDashboard },
       { name: "Lowongan Magang", href: "/admin-dinas/lowongan", icon: Briefcase },
       { name: "Berkas Pendaftaran", href: "/admin-dinas/pendaftaran", icon: FileText },
+      { name: "Peserta Magang Aktif", href: "/admin-dinas/peserta-aktif", icon: GraduationCap },
       { name: "Permohonan Pindah", href: "/admin-dinas/permohonan-pindah", icon: ArrowRightLeft },
+      { name: "Profil Saya", href: "/admin-dinas/profile", icon: UserCircle },
       { name: "Riwayat Login", href: "/admin-dinas/logs/auth", icon: History },
       { name: "Pengaturan Surat", href: "/admin-dinas/pengaturan", icon: Settings },
     ];
@@ -52,7 +54,9 @@ export default function Sidebar({ role, isMobile, onClose, appLogo, appName, app
       { name: "Verifikasi Izin", href: "/admin-kesbangpol/perizinan", icon: ShieldCheck },
       { name: "Lowongan Instansi", href: "/admin-dinas/lowongan", icon: Briefcase },
       { name: "Berkas Pendaftaran", href: "/admin-dinas/pendaftaran", icon: FileText },
+      { name: "Peserta Magang Aktif", href: "/admin-dinas/peserta-aktif", icon: GraduationCap },
       { name: "Permohonan Pindah", href: "/admin-dinas/permohonan-pindah", icon: ArrowRightLeft },
+      { name: "Profil Saya", href: "/admin-dinas/profile", icon: UserCircle },
       { name: "Pengaturan Surat", href: "/admin-dinas/pengaturan", icon: Settings },
     ];
   } else {

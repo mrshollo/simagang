@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Building2, ArrowRight, CheckCircle2, Sparkles, Search, Users, Activity, Briefcase, ChevronRight, Zap, ChevronDown, BookOpen, ShieldCheck, Clock, Star, MapPin, GraduationCap, ArrowUpRight, Globe } from "lucide-react";
+import { Building2, ArrowRight, CheckCircle2, Sparkles, Search, Users, Activity, Briefcase, ChevronRight, Zap, ChevronDown, BookOpen, ShieldCheck, Clock, Star, MapPin, GraduationCap, ArrowUpRight, Globe, Mail, Phone } from "lucide-react";
 import prisma from "@/lib/prisma";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
@@ -92,9 +92,9 @@ export default async function Home() {
               Masuk
             </Button>
           </Link>
-          <Link href="/login">
-            <Button className="bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-white rounded-xl px-5 h-10 flex items-center gap-2 transition-all hover:scale-105 shadow-lg shadow-emerald-500/25 text-sm font-bold border border-emerald-400/30">
-              Daftar Sekarang <ArrowRight className="h-4 w-4 hidden sm:block" />
+          <Link href="/register">
+            <Button className="bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-white rounded-xl px-4 sm:px-5 h-9 sm:h-10 flex items-center gap-1.5 sm:gap-2 transition-all hover:scale-105 shadow-lg shadow-emerald-500/25 text-xs sm:text-sm font-bold border border-emerald-400/30">
+              Daftar <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 hidden sm:block" />
             </Button>
           </Link>
         </nav>
@@ -346,7 +346,7 @@ export default async function Home() {
                    <Link href="/" className="hover:text-emerald-400 transition-colors flex items-center gap-2"><ChevronRight className="h-4 w-4 text-emerald-500" /> Beranda</Link>
                    <Link href="/lowongan" className="hover:text-emerald-400 transition-colors flex items-center gap-2"><ChevronRight className="h-4 w-4 text-emerald-500" /> Lowongan Magang</Link>
                    <Link href="/login" className="hover:text-emerald-400 transition-colors flex items-center gap-2"><ChevronRight className="h-4 w-4 text-emerald-500" /> Masuk Portal</Link>
-                   <Link href="/login" className="hover:text-emerald-400 transition-colors flex items-center gap-2"><ChevronRight className="h-4 w-4 text-emerald-500" /> Daftar Akun</Link>
+                   <Link href="/register" className="hover:text-emerald-400 transition-colors flex items-center gap-2"><ChevronRight className="h-4 w-4 text-emerald-500" /> Daftar Akun</Link>
                  </div>
               </div>
 
@@ -361,6 +361,23 @@ export default async function Home() {
                      <Building2 className="h-5 w-5 text-emerald-500 shrink-0" />
                      <span>Diskominfosantik Kab. Bekasi</span>
                    </div>
+                   {config?.contactEmail && (
+                     <a href={`mailto:${config.contactEmail}`} className="flex items-center gap-3 text-zinc-300 hover:text-emerald-400 transition-colors">
+                       <Mail className="h-5 w-5 text-emerald-500 shrink-0" />
+                       <span>{config.contactEmail}</span>
+                     </a>
+                   )}
+                   {config?.contactPhone && (
+                     <a 
+                       href={`https://wa.me/${config.contactPhone.replace(/[^0-9]/g, '')}`} 
+                       target="_blank" 
+                       rel="noreferrer" 
+                       className="flex items-center gap-3 text-zinc-300 hover:text-emerald-400 transition-colors"
+                     >
+                       <Phone className="h-5 w-5 text-emerald-500 shrink-0" />
+                       <span>{config.contactPhone} (WhatsApp Support)</span>
+                     </a>
+                   )}
                  </div>
               </div>
            </div>

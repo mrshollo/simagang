@@ -85,6 +85,9 @@ export function PindahDivisiModal({ dinasId, currentLowonganId, lowonganName }: 
           </DialogHeader>
 
           <div className="grid gap-4 py-4">
+            <div className="p-2.5 bg-indigo-500/10 border border-indigo-500/20 rounded-xl text-xs text-indigo-700 dark:text-indigo-400">
+              Perpindahan divisi dibatasi <strong>hanya di instansi/dinas yang sama</strong> dan wajib diverifikasi & dikelola oleh Admin instansi.
+            </div>
             <div className="flex flex-col gap-2">
               <label htmlFor="tujuan" className="text-sm font-medium">Pilih Divisi Tujuan</label>
               {isLoadingLowongan ? (

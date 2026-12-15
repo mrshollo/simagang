@@ -12,6 +12,7 @@ import Image from "next/image";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
 import { useSession } from "next-auth/react";
+import { ChangePasswordCard } from "@/components/change-password-card";
 
 const MySwal = withReactContent(Swal);
 
@@ -80,11 +81,12 @@ export function ProfileForm({ user }: { user: any }) {
     nik: user.nik ?? "",
     ttl: user.ttl ?? "",
     noTelp: user.noTelp ?? "",
+    jenjangPendidikan: user.jenjangPendidikan ?? "S1",
     asalKampus: user.asalKampus ?? "",
     jurusan: user.jurusan ?? "",
   });
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFormValues(prev => ({
       ...prev,
       [e.target.name]: e.target.value
@@ -160,12 +162,16 @@ export function ProfileForm({ user }: { user: any }) {
 
         <div className="flex flex-col items-start text-left max-sm:items-center max-sm:text-center space-y-2 z-10 pt-2 flex-1 w-full">
           <div className="inline-block px-3 py-1 bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-[10px] font-bold tracking-widest rounded-full uppercase mb-1">
-            Siswa / Mahasiswa
+            {user.jenjangPendidikan === "SMK" ? "Siswa SMK / Sederajat" : `Peserta Magang (${user.jenjangPendidikan || "S1"})`}
           </div>
           <h2 className="text-3xl font-extrabold text-foreground tracking-tight">{user.namaLengkap || "Belum diatur"}</h2>
           <p className="text-muted-foreground font-medium break-words">{user.email}</p>
 
           <div className="flex flex-wrap items-center justify-start max-sm:justify-center gap-4 mt-4 pt-4 border-t border-emerald-500/10 w-full">
+            <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground">Jenjang:</span> {user.jenjangPendidikan || "S1"}
+            </div>
+            <div className="hidden sm:block w-1 h-1 rounded-full bg-border"></div>
             <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <span className="font-semibold text-foreground">Asal Sekolah/Kampus:</span> {user.asalKampus || "-"}
             </div>
@@ -322,7 +328,52 @@ export function ProfileForm({ user }: { user: any }) {
             <div className="space-y-5">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="asalKampus" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Asal Sekolah / Perguruan Tinggi</Label>
+                  <Label htmlFor="jenjangPendidikan" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Jenjang Pendidikan <span className="text-destructive">*</span>
+                  </Label>
+                  {!isEditing && <Lock className="w-3 h-3 text-muted-foreground/50" />}
+                </div>
+                {isEditing ? (
+                  <div className="relative">
+                    <select
+                      id="jenjangPendidikan"
+                      name="jenjangPendidikan"
+                      value={formValues.jenjangPendidikan}
+                      onChange={handleInputChange}
+                      required
+                      className="w-full h-11 px-3.5 bg-background border border-border rounded-xl text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer shadow-sm"
+                    >
+                      <option value="SMK">SMK / Sederajat</option>
+                      <option value="D3">D3 (Diploma Tiga)</option>
+                      <option value="D4">D4 (Sarjana Terapan)</option>
+                      <option value="S1">S1 (Sarjana)</option>
+                    </select>
+                  </div>
+                ) : (
+                  <Input
+                    id="jenjangPendidikan"
+                    name="jenjangPendidikan"
+                    value={
+                      formValues.jenjangPendidikan === "SMK" ? "SMK / Sederajat" :
+                      formValues.jenjangPendidikan === "D3" ? "D3 (Diploma Tiga)" :
+                      formValues.jenjangPendidikan === "D4" ? "D4 (Sarjana Terapan)" :
+                      formValues.jenjangPendidikan === "S1" ? "S1 (Sarjana)" :
+                      formValues.jenjangPendidikan || "S1 (Sarjana)"
+                    }
+                    readOnly
+                    className="bg-muted/40 text-muted-foreground border-border/40 cursor-not-allowed select-none focus-visible:ring-0 font-medium"
+                  />
+                )}
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  Menentukan format gelar dan penulisan pada Surat Pengantar Kesbangpol serta dokumen penerimaan resmi.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="asalKampus" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    {formValues.jenjangPendidikan === "SMK" ? "Asal Sekolah (SMK/Sederajat)" : "Asal Sekolah / Perguruan Tinggi"}
+                  </Label>
                   {!isEditing && <Lock className="w-3 h-3 text-muted-foreground/50" />}
                 </div>
                 <Input
@@ -331,7 +382,7 @@ export function ProfileForm({ user }: { user: any }) {
                   value={formValues.asalKampus}
                   onChange={handleInputChange}
                   readOnly={!isEditing}
-                  placeholder="Contoh: SMKN 1 Cikarang / Universitas Indonesia"
+                  placeholder={formValues.jenjangPendidikan === "SMK" ? "Contoh: SMKN 1 Cikarang Pusat" : "Contoh: SMKN 1 Cikarang / Universitas Indonesia"}
                   required
                   className={!isEditing ? "bg-muted/40 text-muted-foreground border-border/40 cursor-not-allowed select-none focus-visible:ring-0" : "bg-background shadow-none border-border focus-visible:ring-emerald-500"}
                 />
@@ -339,7 +390,9 @@ export function ProfileForm({ user }: { user: any }) {
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="jurusan" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Program Studi / Jurusan</Label>
+                  <Label htmlFor="jurusan" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    {formValues.jenjangPendidikan === "SMK" ? "Kompetensi Keahlian / Jurusan SMK" : "Program Studi / Jurusan"}
+                  </Label>
                   {!isEditing && <Lock className="w-3 h-3 text-muted-foreground/50" />}
                 </div>
                 <Input
@@ -348,7 +401,7 @@ export function ProfileForm({ user }: { user: any }) {
                   value={formValues.jurusan}
                   onChange={handleInputChange}
                   readOnly={!isEditing}
-                  placeholder="Contoh: Teknik Komputer dan Jaringan / Sistem Informasi"
+                  placeholder={formValues.jenjangPendidikan === "SMK" ? "Contoh: Rekayasa Perangkat Lunak / Teknik Komputer dan Jaringan" : "Contoh: Teknik Informatika / Sistem Informasi"}
                   required
                   className={!isEditing ? "bg-muted/40 text-muted-foreground border-border/40 cursor-not-allowed select-none focus-visible:ring-0" : "bg-background shadow-none border-border focus-visible:ring-emerald-500"}
                 />
@@ -359,11 +412,21 @@ export function ProfileForm({ user }: { user: any }) {
 
         <div className="space-y-6 bg-card p-6 md:p-8 rounded-3xl border border-border shadow-sm relative overflow-hidden">
           <div className="absolute top-0 left-0 w-1 h-full bg-amber-500 rounded-l-3xl"></div>
-          <div>
-            <h3 className="text-sm font-bold text-foreground flex items-center gap-2 mb-1">
-              <FileArchive className="w-5 h-5 text-amber-500" /> Dokumen Persyaratan
-            </h3>
-            <p className="text-xs text-muted-foreground mb-6">Unggah dokumen ini satu kali (otomatis tersimpan). Format PDF (Maksimal 4MB).</p>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 className="text-sm font-bold text-foreground flex items-center gap-2 mb-1">
+                <FileArchive className="w-5 h-5 text-amber-500" /> Dokumen Persyaratan
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                Unggah berkas resmi Anda (otomatis tersimpan). Format PDF (Maksimal 4MB). Riwayat pembaruan berkas profil dibatasi 5 versi terakhir.
+              </p>
+            </div>
+            <a
+              href="/mahasiswa/profile/logs"
+              className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 shrink-0"
+            >
+              Lihat Riwayat Profil (Maks 5) →
+            </a>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -499,6 +562,7 @@ export function ProfileForm({ user }: { user: any }) {
                     nik: user.nik ?? "",
                     ttl: user.ttl ?? "",
                     noTelp: user.noTelp ?? "",
+                    jenjangPendidikan: user.jenjangPendidikan ?? "S1",
                     asalKampus: user.asalKampus ?? "",
                     jurusan: user.jurusan ?? "",
                   });
@@ -526,6 +590,11 @@ export function ProfileForm({ user }: { user: any }) {
         </div>
       </form>
       
+      {/* Keamanan & Ganti Kata Sandi */}
+      <div className="pt-2">
+        <ChangePasswordCard />
+      </div>
+
       {/* Spacer for mobile to prevent content from hiding behind sticky button */}
       <div className="h-20 sm:hidden"></div>
     </div>

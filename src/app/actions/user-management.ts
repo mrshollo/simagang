@@ -61,6 +61,7 @@ export async function updateUser(userId: string, data: {
   password?: string;
   role: Role;
   dinasId?: string;
+  fotoProfile?: string;
 }) {
   const session = await getServerSession(authOptions);
 
@@ -74,6 +75,7 @@ export async function updateUser(userId: string, data: {
       email: data.email,
       role: data.role,
       dinasId: (data.role === "ADMIN_DINAS" || data.role === "ADMIN_KESBANGPOL") ? data.dinasId || null : null,
+      ...(data.fotoProfile !== undefined && { fotoProfile: data.fotoProfile }),
     };
 
     if (data.password && data.password.trim() !== "") {
@@ -91,6 +93,30 @@ export async function updateUser(userId: string, data: {
   } catch (error) {
     console.error(error);
     return { error: "Gagal memperbarui pengguna." };
+  }
+}
+
+export async function updateMahasiswaPhoto(userId: string, fotoProfile: string) {
+  const session = await getServerSession(authOptions);
+
+  if (!session || !["SUPER_ADMIN", "ADMIN_DINAS", "ADMIN_KESBANGPOL"].includes(session.user.role)) {
+    return { error: "Akses ditolak. Hanya Admin yang dapat memperbarui foto ini." };
+  }
+
+  try {
+    await prisma.user.update({
+      where: { id: userId },
+      data: { fotoProfile },
+    });
+
+    revalidatePath("/super-admin/users/mahasiswa");
+    revalidatePath("/super-admin/pendaftaran");
+    revalidatePath("/admin-dinas/peserta-aktif");
+    revalidatePath("/admin-dinas/pendaftaran");
+    return { success: true };
+  } catch (error) {
+    console.error(error);
+    return { error: "Gagal memperbarui foto profil." };
   }
 }
 

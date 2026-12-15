@@ -12,6 +12,10 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#039;");
 }
 
+import { MAIL_THEMES, MailThemeConfig, getMailTheme } from "@/lib/mail-themes";
+export { MAIL_THEMES, getMailTheme };
+export type { MailThemeConfig };
+
 async function getMailerConfig() {
   const config = await prisma.systemConfig.findUnique({ where: { id: 1 } });
   
@@ -39,6 +43,7 @@ async function getMailerConfig() {
 
 export async function sendVerificationEmail(email: string, token: string) {
   const { transporter, senderName, smtpUser, appLogo, baseUrl, config } = await getMailerConfig();
+  const theme = getMailTheme(config?.mailTheme);
 
   const verificationUrl = `${baseUrl}/api/verify?token=${token}`;
 
@@ -60,13 +65,13 @@ export async function sendVerificationEmail(email: string, token: string) {
       <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f3f4f6;">
         <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
           <div style="background-color: #ffffff; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); overflow: hidden;">
-            <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 32px 24px; text-align: center;">
+            <div style="background: ${theme.gradient}; padding: 32px 24px; text-align: center;">
               ${appLogo 
                 ? `<img src="${appLogo}" alt="Logo" style="width: 64px; height: 64px; object-fit: contain; margin-bottom: 16px; background-color: white; padding: 8px; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);" />`
-                : `<div style="width: 64px; height: 64px; background-color: white; border-radius: 16px; margin: 0 auto 16px auto; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);"><span style="font-size: 32px; font-weight: bold; color: #10b981;">S</span></div>`
+                : `<div style="width: 64px; height: 64px; background-color: white; border-radius: 16px; margin: 0 auto 16px auto; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);"><span style="font-size: 32px; font-weight: bold; color: ${theme.primary};">S</span></div>`
               }
               <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.025em;">SIMAGANG</h1>
-              <p style="color: #d1fae5; margin: 8px 0 0 0; font-size: 14px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em;">Pemerintah Kabupaten Bekasi</p>
+              <p style="color: ${theme.subtextColor}; margin: 8px 0 0 0; font-size: 14px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em;">Pemerintah Kabupaten Bekasi</p>
             </div>
             
             <div style="padding: 40px 32px;">
@@ -76,7 +81,7 @@ export async function sendVerificationEmail(email: string, token: string) {
               </p>
               
               <div style="text-align: center; margin: 32px 0;">
-                <a href="${verificationUrl}" style="background-color: #10b981; color: #ffffff; padding: 14px 32px; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 16px; display: inline-block; box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4);">
+                <a href="${verificationUrl}" style="background-color: ${theme.primary}; color: #ffffff; padding: 14px 32px; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 16px; display: inline-block; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);">
                   Verifikasi Email Sekarang
                 </a>
               </div>
@@ -84,7 +89,7 @@ export async function sendVerificationEmail(email: string, token: string) {
               <div style="background-color: #f9fafb; border-radius: 8px; padding: 16px; margin-top: 32px; border: 1px solid #e5e7eb;">
                 <p style="color: #6b7280; font-size: 13px; line-height: 1.5; margin: 0;">
                   Atau salin dan tempel tautan berikut di browser Anda:<br>
-                  <a href="${verificationUrl}" style="color: #059669; word-break: break-all; display: block; margin-top: 8px;">${verificationUrl}</a>
+                  <a href="${verificationUrl}" style="color: ${theme.primary}; word-break: break-all; display: block; margin-top: 8px;">${verificationUrl}</a>
                 </p>
               </div>
             </div>
@@ -195,14 +200,15 @@ export async function sendPendaftaranStatusEmail(params: {
   pendaftaranId?: string;
 }) {
   const { transporter, senderName, smtpUser, appLogo, baseUrl, config } = await getMailerConfig();
+  const theme = getMailTheme(config?.mailTheme);
 
   const isAccepted = params.status === "DITERIMA";
   const isRejected = params.status === "DITOLAK";
   const isReview = params.status === "REVIEW";
   const isSelesai = params.status === "SELESAI";
 
-  let headerColor = "linear-gradient(135deg, #10b981 0%, #059669 100%)";
-  let statusBadgeColor = "#10b981";
+  let headerColor = theme.gradient;
+  let statusBadgeColor = theme.primary;
   let subject = `[SIMAGANG] Selamat! Pendaftaran Magang Anda DITERIMA di ${params.namaDinas}`;
   let titleHeader = "Selamat! Lamaran Diterima (ACC)";
   let badgeText = "DITERIMA";
@@ -334,7 +340,7 @@ export async function sendPendaftaranStatusEmail(params: {
               ` : ''}
 
               <div style="text-align: center; margin: 32px 0;">
-                <a href="${dashboardUrl}" style="background-color: #10b981; color: #ffffff; padding: 14px 32px; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 15px; display: inline-block; box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3);">
+                <a href="${dashboardUrl}" style="background-color: ${isRejected ? '#dc2626' : theme.primary}; color: #ffffff; padding: 14px 32px; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 15px; display: inline-block; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);">
                   Buka Portal SIMAGANG
                 </a>
               </div>
@@ -448,6 +454,7 @@ export async function sendPermohonanPindahEmail(params: {
 /** Email Reset Kata Sandi Akun */
 export async function sendPasswordResetEmail(email: string, token: string) {
   const { transporter, senderName, smtpUser, appLogo, baseUrl, config } = await getMailerConfig();
+  const theme = getMailTheme(config?.mailTheme);
 
   const resetUrl = `${baseUrl}/reset-password?token=${token}`;
   const resetMessage = config?.mailResetPasswordMessage
@@ -468,10 +475,10 @@ export async function sendPasswordResetEmail(email: string, token: string) {
       <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f3f4f6;">
         <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
           <div style="background-color: #ffffff; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); overflow: hidden;">
-            <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 32px 24px; text-align: center;">
+            <div style="background: ${theme.gradient}; padding: 32px 24px; text-align: center;">
               ${appLogo ? `<img src="${appLogo}" alt="Logo" style="width: 56px; height: 56px; object-fit: contain; margin-bottom: 12px; background-color: white; padding: 6px; border-radius: 14px;" />` : ''}
               <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 800;">SIMAGANG</h1>
-              <p style="color: #d1fae5; margin: 6px 0 0 0; font-size: 14px;">Atur Ulang Kata Sandi Akun</p>
+              <p style="color: ${theme.subtextColor}; margin: 6px 0 0 0; font-size: 14px;">Atur Ulang Kata Sandi Akun</p>
             </div>
             
             <div style="padding: 36px 32px;">
@@ -481,7 +488,7 @@ export async function sendPasswordResetEmail(email: string, token: string) {
               </p>
               
               <div style="text-align: center; margin: 30px 0;">
-                <a href="${resetUrl}" style="background-color: #10b981; color: #ffffff; padding: 14px 32px; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 16px; display: inline-block; box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4);">
+                <a href="${resetUrl}" style="background-color: ${theme.primary}; color: #ffffff; padding: 14px 32px; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 16px; display: inline-block; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);">
                   Reset Kata Sandi Sekarang
                 </a>
               </div>
@@ -489,7 +496,7 @@ export async function sendPasswordResetEmail(email: string, token: string) {
               <div style="background-color: #f9fafb; border-radius: 8px; padding: 14px; margin-top: 24px; border: 1px solid #e5e7eb;">
                 <p style="color: #6b7280; font-size: 12px; line-height: 1.5; margin: 0;">
                   Tautan ini hanya berlaku selama <strong>1 jam</strong>. Jika tombol di atas tidak berfungsi, salin dan buka tautan berikut:<br/>
-                  <a href="${resetUrl}" style="color: #059669; word-break: break-all; display: block; margin-top: 6px;">${resetUrl}</a>
+                  <a href="${resetUrl}" style="color: ${theme.primary}; word-break: break-all; display: block; margin-top: 6px;">${resetUrl}</a>
                 </p>
               </div>
 

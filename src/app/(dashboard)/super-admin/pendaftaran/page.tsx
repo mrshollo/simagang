@@ -7,6 +7,8 @@ import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ProsesModal } from "./proses-modal";
 import { SelesaiMagangBtn } from "./selesai-magang-btn";
+import { AdminPindahDivisiModal } from "@/components/admin-pindah-divisi-modal";
+import { IdCardModal } from "@/components/id-card-modal";
 import { ClientSearch } from "../../mahasiswa/pendaftaran/client-search";
 import { PaginationControls } from "@/components/pagination-controls";
 
@@ -63,18 +65,19 @@ export default async function PendaftaranSuperAdminPage(props: { searchParams: P
 
   return (
     <div className="space-y-8 w-full max-w-none pb-10">
-      <div className="flex flex-row items-center justify-between gap-4 w-full mb-2">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2 text-foreground">
-            <FileText className="h-6 w-6 text-indigo-500" /> Manajemen Pendaftaran
+      <div className="flex flex-wrap items-center justify-between gap-4 w-full mb-2">
+        <div className="text-left flex-1 min-w-[260px]">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2 text-foreground">
+            <FileText className="h-5 w-5 sm:h-6 sm:w-6 text-indigo-500 shrink-0" /> 
+            <span>Manajemen Pendaftaran</span>
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
             Kelola permohonan magang dari seluruh pelamar ke semua instansi.
           </p>
         </div>
         
         {/* Real-time Client Search Form */}
-        <div className="w-[320px] shrink-0">
+        <div className="w-full sm:w-[320px] shrink-0">
           <ClientSearch initialQuery={q} />
         </div>
       </div>
@@ -127,7 +130,7 @@ export default async function PendaftaranSuperAdminPage(props: { searchParams: P
                   </p>
                   <p className="flex items-start gap-2">
                     <GraduationCap className="w-4 h-4 text-foreground/40 shrink-0 mt-0.5" />
-                    <span className="line-clamp-1">{p.user.asalKampus || "-"}</span>
+                    <span className="line-clamp-1">{(p.user as any).jenjangPendidikan ? `${(p.user as any).jenjangPendidikan} • ` : ""}{p.user.asalKampus || "-"}</span>
                   </p>
                   {p.status === "DITERIMA" && p.tanggalMulai && p.tanggalSelesai && (
                     <div className="flex items-center gap-1.5 text-[11px] font-bold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/30 px-2.5 py-1.5 rounded-lg w-fit border border-teal-100 dark:border-teal-900/50 mt-2">
@@ -165,19 +168,54 @@ export default async function PendaftaranSuperAdminPage(props: { searchParams: P
                     )}
                   </div>
                   
-                  <div className="flex items-center gap-2">
-                    {["PENDING", "REVIEW", "DITERIMA"].includes(p.status) && (
-                      <div className="flex-1">
-                        <ProsesModal 
-                          pendaftaranId={p.id} 
-                          currentStatus={p.status} 
-                          currentCatatan={p.catatanDinas} 
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      {["PENDING", "REVIEW", "DITERIMA"].includes(p.status) && (
+                        <div className="flex-1">
+                          <ProsesModal 
+                            pendaftaranId={p.id} 
+                            currentStatus={p.status} 
+                            currentCatatan={p.catatanDinas} 
+                          />
+                        </div>
+                      )}
+                      {(p.status === "DITERIMA" || p.status === "SELESAI") && (
+                        <div className="flex-1">
+                          <SelesaiMagangBtn pendaftaranId={p.id} statusPendaftaran={p.status} />
+                        </div>
+                      )}
+                    </div>
+
+                    {p.status === "DITERIMA" && (
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1">
+                          <AdminPindahDivisiModal
+                            pendaftaranId={p.id}
+                            currentLowonganId={p.lowonganId}
+                            currentLowonganName={p.lowongan.posisi}
+                            dinasId={p.lowongan.dinasId}
+                            dinasName={p.lowongan.dinas?.namaDinas || "Instansi"}
+                            mahasiswaName={p.user.namaLengkap || "Peserta"}
+                          />
+                        </div>
+                        <IdCardModal
+                          student={{
+                            id: p.user.id,
+                            namaLengkap: p.user.namaLengkap,
+                            email: p.user.email,
+                            nik: p.user.nik,
+                            asalKampus: p.user.asalKampus,
+                            jurusan: p.user.jurusan,
+                            jenjangPendidikan: (p.user as any).jenjangPendidikan,
+                            noTelp: p.user.noTelp,
+                            fotoProfile: p.user.fotoProfile,
+                            statusMagang: p.user.statusMagang,
+                            dinasName: p.lowongan.dinas.namaDinas,
+                            posisi: p.lowongan.posisi,
+                            tanggalMulai: p.tanggalMulai,
+                            tanggalSelesai: p.tanggalSelesai,
+                          }}
                         />
-                      </div>
-                    )}
-                    {(p.status === "DITERIMA" || p.status === "SELESAI") && (
-                      <div className="flex-1">
-                        <SelesaiMagangBtn pendaftaranId={p.id} statusPendaftaran={p.status} />
                       </div>
                     )}
                   </div>

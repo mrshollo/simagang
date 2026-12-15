@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Edit2, Trash2, Users, Building2, Search, ShieldCheck, UserCheck, GraduationCap } from "lucide-react";
+import { Plus, Edit2, Trash2, Users, Building2, Search, ShieldCheck, UserCheck, GraduationCap, X } from "lucide-react";
 import { createUser, updateUser, deleteUser } from "@/app/actions/user-management";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
@@ -211,31 +211,48 @@ export function UserManagementClient({ users, dinasList }: { users: UserData[], 
 
   return (
     <div className="space-y-8 w-full max-w-none pb-10">
-      <div className="flex flex-row items-center justify-between gap-4 mb-2 w-full">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2 text-foreground">
-            <Users className="h-6 w-6 text-emerald-500" /> Manajemen Users
+      <div className="flex flex-wrap items-center justify-between gap-4 w-full mb-6">
+        <div className="text-left flex-1 min-w-[260px]">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2 text-foreground">
+            <Users className="h-5 w-5 sm:h-6 sm:w-6 text-emerald-500 shrink-0" /> 
+            <span>Manajemen Users</span>
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
             Kelola akun administrator dinas dan peserta magang (siswa/mahasiswa).
           </p>
         </div>
-        <div className="shrink-0">
-          <Button onClick={openCreateModal} className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
-            <Plus className="w-4 h-4 mr-2" /> Tambah Pengguna
+
+        {/* Controls: Search & Add Button */}
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto shrink-0">
+          <div className="flex items-center w-full sm:w-64 md:w-72 h-10 bg-card rounded-xl border border-border/80 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 px-3 transition-all">
+            <Search className="h-4 w-4 text-muted-foreground shrink-0 mr-2.5 pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Cari user / instansi..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="flex-1 w-full h-full bg-transparent border-none outline-none text-xs sm:text-sm text-foreground placeholder:text-muted-foreground min-w-0"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="text-muted-foreground hover:text-foreground p-0.5 ml-1 shrink-0 cursor-pointer"
+                title="Hapus pencarian"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+
+          <Button 
+            onClick={openCreateModal} 
+            className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-sm h-10 px-4 rounded-xl flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98] transition-all"
+          >
+            <Plus className="w-4 h-4" /> 
+            <span>Tambah Pengguna</span>
           </Button>
         </div>
-      </div>
-
-      {/* Search Bar */}
-      <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder="Cari nama, email, atau instansi..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-10 h-11 rounded-xl bg-card/50 border-border/50 focus:border-emerald-500/50"
-        />
       </div>
 
       {/* Admin Section */}

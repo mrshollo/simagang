@@ -118,41 +118,52 @@ export function FaqClient({ initialFaqs }: { initialFaqs: any[] }) {
 
   return (
     <div className="space-y-6 w-full max-w-none">
-      {/* Header */}
-      <div className="flex flex-row items-center justify-between gap-4 w-full mb-2">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2 text-foreground">
-            <HelpCircle className="h-6 w-6 text-indigo-500" /> Kelola FAQ
+      {/* Header & Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-4 w-full mb-6">
+        {/* Title & Subtitle */}
+        <div className="text-left flex-1 min-w-[260px]">
+          <h1 className="text-xl sm:text-2xl font-black tracking-tight flex items-center gap-2.5 text-foreground">
+            <HelpCircle className="h-6 w-6 text-indigo-500 shrink-0" /> 
+            <span>Kelola FAQ</span>
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
             Atur pertanyaan dan jawaban yang akan tampil di halaman depan. Total: <strong>{faqs.length}</strong> pertanyaan.
           </p>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="relative hidden sm:block w-[280px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
+
+        {/* Controls: Search & Add Button */}
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto shrink-0">
+          {/* Search Input */}
+          <div className="flex items-center w-full sm:w-64 md:w-72 h-10 bg-card rounded-xl border border-border/80 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 px-3 transition-all">
+            <Search className="h-4 w-4 text-muted-foreground shrink-0 mr-2.5 pointer-events-none" />
+            <input
+              type="text"
               placeholder="Cari pertanyaan / jawaban..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 h-10 rounded-xl bg-card/50 border-border/50 focus:border-indigo-500/50"
+              className="flex-1 w-full h-full bg-transparent border-none outline-none text-xs sm:text-sm text-foreground placeholder:text-muted-foreground min-w-0"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="text-muted-foreground hover:text-foreground p-0.5 ml-1 shrink-0 cursor-pointer"
+                title="Hapus pencarian"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
-          <Button onClick={openAddModal} className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shrink-0">
-            <Plus className="w-4 h-4 mr-2" /> Tambah FAQ
+
+          {/* Tambah Button */}
+          <Button 
+            onClick={openAddModal} 
+            className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shrink-0 h-10 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98] transition-all"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Tambah FAQ</span>
           </Button>
         </div>
-      </div>
-
-      {/* Mobile Search */}
-      <div className="relative sm:hidden w-full">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder="Cari pertanyaan / jawaban..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-10 h-10 rounded-xl bg-card/50 border-border/50 focus:border-indigo-500/50"
-        />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

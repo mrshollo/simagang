@@ -136,7 +136,7 @@ export async function getPendaftarByLowonganId(lowonganId: string) {
       where: { lowonganId },
       include: {
         user: {
-          select: { namaLengkap: true, asalKampus: true, jurusan: true }
+          select: { namaLengkap: true, asalKampus: true, jurusan: true, jenjangPendidikan: true }
         }
       },
       orderBy: { createdAt: "desc" }
@@ -149,28 +149,37 @@ export async function getPendaftarByLowonganId(lowonganId: string) {
   }
 }
 
-export async function importBatchLowongan(data: { posisi: string, kuota: number, deskripsi: string, dinasId: string }[]) {
+export async function importBatchLowongan(data: { posisi: string, kuota: number, deskripsi: string, dinasId?: string }[]) {
   const session = await getServerSession(authOptions);
-  if (!session || session.user.role !== "SUPER_ADMIN") {
-    return { error: "Akses ditolak. Hanya Super Admin yang dapat mengimport lowongan." };
+  if (!session || !["SUPER_ADMIN", "ADMIN_DINAS", "ADMIN_KESBANGPOL"].includes(session.user.role)) {
+    return { error: "Akses ditolak." };
   }
 
+  const userDinasId = session.user.dinasId;
+  const isSuperAdmin = session.user.role === "SUPER_ADMIN";
+
   try {
-    const validData = data.filter(d => d.posisi && d.posisi.trim() !== "" && d.dinasId);
+    const validData = data
+      .map(d => ({
+        ...d,
+        dinasId: isSuperAdmin ? (d.dinasId || userDinasId) : userDinasId,
+      }))
+      .filter(d => d.posisi && d.posisi.trim() !== "" && d.dinasId);
+
     if (validData.length === 0) return { error: "Tidak ada data lowongan yang valid untuk diimport." };
 
     // Validasi kuota tidak negatif
-    const hasInvalidKuota = validData.some(d => d.kuota < 0);
+    const hasInvalidKuota = validData.some(d => isNaN(d.kuota) || d.kuota < 0);
     if (hasInvalidKuota) {
-      return { error: "Kuota tidak boleh negatif." };
+      return { error: "Kuota tidak boleh bernilai negatif." };
     }
 
     await prisma.lowongan.createMany({
       data: validData.map(d => ({
-        posisi: d.posisi,
-        kuota: d.kuota,
-        deskripsi: d.deskripsi || "",
-        dinasId: d.dinasId,
+        posisi: d.posisi.trim(),
+        kuota: Number(d.kuota) || 1,
+        deskripsi: d.deskripsi ? d.deskripsi.trim() : "Tugas dan fungsi unit kerja",
+        dinasId: d.dinasId!,
         isOpen: true
       })),
       skipDuplicates: true,
@@ -179,6 +188,7 @@ export async function importBatchLowongan(data: { posisi: string, kuota: number,
     revalidatePath("/super-admin");
     revalidatePath("/super-admin/manajemen-lowongan");
     revalidatePath("/admin-dinas/lowongan");
+    revalidatePath("/admin-dinas");
     
     return { success: true, count: validData.length };
   } catch (error) {

@@ -8,6 +8,8 @@ import { LowonganFormModal } from "./lowongan-form-modal";
 import { LowonganDeleteBtn } from "./lowongan-delete-btn";
 import { PendaftarModal } from "@/components/pendaftar-modal";
 import { PaginationControls } from "@/components/pagination-controls";
+import { LowonganCsvImportModal } from "@/components/lowongan-csv-import-modal";
+import { ExportReportButtons } from "@/components/export-report-buttons";
 
 export default async function LowonganDinasPage(props: { searchParams: Promise<{ page?: string }> }) {
   const session = await getServerSession(authOptions);
@@ -21,7 +23,7 @@ export default async function LowonganDinasPage(props: { searchParams: Promise<{
   const limit = 6;
   const skip = (page - 1) * limit;
 
-  const [totalCount, lowonganList] = await Promise.all([
+  const [totalCount, lowonganList, dinas, allLowonganExport] = await Promise.all([
     prisma.lowongan.count({ where: { dinasId: session.user.dinasId } }),
     prisma.lowongan.findMany({
       where: { dinasId: session.user.dinasId },
@@ -32,23 +34,85 @@ export default async function LowonganDinasPage(props: { searchParams: Promise<{
       orderBy: { createdAt: 'desc' },
       skip,
       take: limit
+    }),
+    prisma.dinas.findUnique({
+      where: { id: session.user.dinasId },
+      select: { namaDinas: true }
+    }),
+    prisma.lowongan.findMany({
+      where: { dinasId: session.user.dinasId },
+      include: {
+        _count: { select: { pendaftaran: true } },
+        pendaftaran: { select: { status: true } }
+      },
+      orderBy: { createdAt: 'desc' }
     })
   ]);
 
   const totalPages = Math.ceil(totalCount / limit);
+  const dinasName = dinas?.namaDinas || "Instansi Pemerintah Kabupaten Bekasi";
+
+  const exportHeaders = [
+    "Posisi / Unit Kerja",
+    "Status",
+    "Kuota",
+    "Total Pendaftar",
+    "Peserta Aktif",
+    "Selesai Magang",
+    "Deskripsi Singkat",
+    "Tanggal Dibuat",
+  ];
+
+  const exportRows = allLowonganExport.map((l) => [
+    l.posisi,
+    l.isOpen ? "Aktif (Dibuka)" : "Tutup",
+    l.kuota,
+    l._count?.pendaftaran || 0,
+    l.pendaftaran?.filter((p: any) => p.status === "DITERIMA").length || 0,
+    l.pendaftaran?.filter((p: any) => p.status === "SELESAI").length || 0,
+    l.deskripsi || "-",
+    new Date(l.createdAt).toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }),
+  ]);
+
+  const totalKuota = allLowonganExport.reduce((acc, l) => acc + (l.kuota || 0), 0);
+  const totalPendaftar = allLowonganExport.reduce((acc, l) => acc + (l._count?.pendaftaran || 0), 0);
+  const totalAktif = allLowonganExport.reduce(
+    (acc, l) => acc + l.pendaftaran.filter((p) => p.status === "DITERIMA").length,
+    0
+  );
 
   return (
     <div className="space-y-8 w-full max-w-none pb-10">
-      <div className="flex flex-row justify-between items-center w-full gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2 text-foreground">
-            <Briefcase className="h-6 w-6 text-indigo-500" /> Manajemen Lowongan
+      <div className="flex flex-wrap items-center justify-between gap-4 w-full mb-2">
+        <div className="text-left flex-1 min-w-[260px]">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2 text-foreground">
+            <Briefcase className="h-5 w-5 sm:h-6 sm:w-6 text-indigo-500 shrink-0" /> 
+            <span>Manajemen Lowongan</span>
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
             Kelola daftar lowongan magang yang tersedia di instansi Anda. Tambahkan posisi baru untuk mencari kandidat terbaik.
           </p>
         </div>
-        <div>
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto shrink-0">
+          <ExportReportButtons
+            title="Laporan Data Posisi Lowongan Magang"
+            subtitle="Daftar formasi kebutuhan magang, kuota ketersediaan, dan akumulasi pendaftar."
+            dinasName={dinasName}
+            filename={`laporan_lowongan_${dinasName.toLowerCase().replace(/[^a-z0-9]/g, "_")}`}
+            headers={exportHeaders}
+            rows={exportRows}
+            summaryStats={[
+              { label: "Total Posisi", value: `${allLowonganExport.length} Formasi` },
+              { label: "Total Kuota", value: `${totalKuota} Orang` },
+              { label: "Pendaftar Masuk", value: `${totalPendaftar} Orang` },
+              { label: "Peserta Aktif", value: `${totalAktif} Orang` },
+            ]}
+          />
+          <LowonganCsvImportModal dinasId={session.user.dinasId} />
           <LowonganFormModal dinasId={session.user.dinasId} />
         </div>
       </div>

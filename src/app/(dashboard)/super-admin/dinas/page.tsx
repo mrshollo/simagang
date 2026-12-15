@@ -13,14 +13,15 @@ export default async function ManajemenDinasPage() {
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto pb-10">
-      <div className="flex flex-row items-center justify-between gap-4 mb-2 w-full">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2 text-foreground">
-            <Building2 className="h-6 w-6 text-emerald-500" /> Manajemen Dinas
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-2 w-full">
+        <div className="text-left flex-1 min-w-[260px]">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2 text-foreground">
+            <Building2 className="h-5 w-5 sm:h-6 sm:w-6 text-emerald-500 shrink-0" /> 
+            <span>Manajemen Dinas</span>
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">Kelola data instansi, dinas, dan SKPD Kabupaten Bekasi.</p>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">Kelola data instansi, dinas, dan SKPD Kabupaten Bekasi.</p>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto shrink-0 justify-end">
           <DinasExportImport dinasList={dinasList} />
           <DinasFormModal />
         </div>

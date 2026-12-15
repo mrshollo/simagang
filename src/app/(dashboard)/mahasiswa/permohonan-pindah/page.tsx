@@ -35,12 +35,13 @@ export default async function PermohonanPindahMahasiswaPage(props: { searchParam
 
   return (
     <div className="space-y-8 w-full max-w-none pb-10">
-      <div className="flex flex-row items-center justify-between gap-4 w-full mb-2">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2 text-foreground">
-            <ArrowRightLeft className="h-6 w-6 text-indigo-500" /> Riwayat Pindah Divisi
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 w-full mb-2">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2 text-foreground">
+            <ArrowRightLeft className="h-5 w-5 sm:h-6 sm:w-6 text-indigo-500 shrink-0" /> 
+            <span>Riwayat Pindah Divisi</span>
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
             Pantau status permohonan pindah divisi magang yang pernah Anda ajukan.
           </p>
         </div>

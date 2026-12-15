@@ -22,6 +22,7 @@ type PendaftarData = {
     namaLengkap: string;
     asalKampus: string;
     jurusan: string;
+    jenjangPendidikan?: string;
   };
 };
 
@@ -91,7 +92,7 @@ export function PendaftarModal({ lowonganId, count, posisi }: { lowonganId: stri
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex flex-col">
                     <span className="font-bold text-sm text-foreground">{p.user.namaLengkap}</span>
-                    <span className="text-xs text-muted-foreground">{p.user.asalKampus} • {p.user.jurusan}</span>
+                    <span className="text-xs text-muted-foreground">{p.user.jenjangPendidikan ? `${p.user.jenjangPendidikan} • ` : ""}{p.user.asalKampus} • {p.user.jurusan}</span>
                   </div>
                   <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider border shrink-0 ${
                     p.status === "PENDING" ? "bg-amber-100 text-amber-700 border-amber-200" :

@@ -118,12 +118,12 @@ export default function ResetPasswordClient({ appLogo }: { appLogo?: string | nu
                 <AlertCircle className="h-8 w-8 mx-auto text-red-500" />
                 <h3 className="font-bold text-sm">Tautan Tidak Valid</h3>
                 <p className="text-xs">
-                  Tautan pengaturan ulang kata sandi tidak memiliki token valid. Silakan lakukan permintaan reset kata sandi kembali dari halaman login.
+                  Tautan pengaturan ulang kata sandi tidak memiliki token valid atau sudah kadaluarsa. Silakan lakukan permintaan reset kata sandi kembali.
                 </p>
               </div>
-              <Link href="/login">
+              <Link href="/lupa-password">
                 <Button className="w-full h-11 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold">
-                  Kembali ke Halaman Login
+                  Minta Tautan Reset Baru
                 </Button>
               </Link>
             </div>

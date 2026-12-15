@@ -90,6 +90,17 @@ export default async function SuratIzinKesbangpolPage(props: { params: Promise<{
       .replace(/{bulan}/g, ROMAN_MONTHS[d.getMonth()]);
   }
 
+  // Deteksi Dinamis Jenjang Pendidikan (SMK / D3 / D4 / S1)
+  const asalSekolah = (pendaftaran.user.asalKampus || "").toLowerCase();
+  const rawJenjang = (pendaftaran.user as any).jenjangPendidikan;
+  const isSmkByName = asalSekolah.includes("smk") || asalSekolah.includes("sma") || asalSekolah.includes("kejuruan");
+  const jenjang = rawJenjang ? rawJenjang : (isSmkByName ? "SMK" : "S1");
+  const isSMK = jenjang.toUpperCase().includes("SMK");
+
+  const namaKegiatan = isSMK ? "Praktik Kerja Lapangan (PKL)" : "Kerja Praktek";
+  const labelId = isSMK ? "NISN / NIK" : "NIM / NIK";
+  const labelJurusan = isSMK ? "KOMPETENSI KEAHLIAN" : "PROGRAM STUDI";
+
   return (
     <div className="min-h-screen bg-gray-100 py-8 px-4 text-black print:bg-white print:p-0" style={{ fontFamily: "Arial, Helvetica, sans-serif" }}>
       <PrintButton targetId="surat-content" filename={`Surat_Keterangan_Magang_Kesbangpol_${pendaftaran.user.namaLengkap.replace(/\s+/g, '_')}.pdf`} />
@@ -123,7 +134,7 @@ export default async function SuratIzinKesbangpolPage(props: { params: Promise<{
             <span>Nomor</span><span>:</span><span>{nomorSuratKesbangpol}</span>
             <span>Sifat</span><span>:</span><span>Biasa</span>
             <span>Lampiran</span><span>:</span><span>-</span>
-            <span>Perihal</span><span>:</span><span className="font-bold">Surat Keterangan Magang/PKL</span>
+            <span>Perihal</span><span>:</span><span className="font-bold">Surat Keterangan {isSMK ? "PKL / Magang" : "Magang/PKL"}</span>
           </div>
 
           <div className="mt-1">
@@ -150,8 +161,8 @@ export default async function SuratIzinKesbangpolPage(props: { params: Promise<{
               <tr className="bg-white">
                 <th className="py-1 px-1 w-8" style={{ border: "1px solid black" }}>No</th>
                 <th className="py-1 px-1 w-32" style={{ border: "1px solid black" }}>NAMA</th>
-                <th className="py-1 px-1" style={{ border: "1px solid black" }}>NIM</th>
-                <th className="py-1 px-1" style={{ border: "1px solid black" }}>PROGRAM<br/>STUDI</th>
+                <th className="py-1 px-1" style={{ border: "1px solid black" }}>{labelId}</th>
+                <th className="py-1 px-1" style={{ border: "1px solid black" }}>{labelJurusan}</th>
                 <th className="py-1 px-1" style={{ border: "1px solid black" }}>NO. HP/<br/>E-MAIL</th>
               </tr>
             </thead>
@@ -160,7 +171,7 @@ export default async function SuratIzinKesbangpolPage(props: { params: Promise<{
                 <td className="py-1 px-1" style={{ border: "1px solid black" }}>1.</td>
                 <td className="py-1 px-1 text-left font-bold" style={{ border: "1px solid black" }}>{pendaftaran.user.namaLengkap}</td>
                 <td className="py-1 px-1 font-bold" style={{ border: "1px solid black" }}>{pendaftaran.user.nik || "-"}</td>
-                <td className="py-1 px-1 font-bold" style={{ border: "1px solid black" }}>S1/<br/>{pendaftaran.user.jurusan || "-"}</td>
+                <td className="py-1 px-1 font-bold" style={{ border: "1px solid black" }}>{jenjang}/<br/>{pendaftaran.user.jurusan || "-"}</td>
                 <td className="py-1 px-1 text-left font-bold" style={{ border: "1px solid black" }}>{pendaftaran.user.noTelp || "-"}/<br/><u>{pendaftaran.user.email}</u></td>
               </tr>
             </tbody>
@@ -168,7 +179,7 @@ export default async function SuratIzinKesbangpolPage(props: { params: Promise<{
 
           <div className="indent-6">
             <p>
-              Bermaksud akan mengadakan kegiatan Kerja Praktek dalam rangka peningkatan profil kemampuan, terbentuknya etos kerja dan wawasan pekerjaan serta menerapkan pengetahuan yang didapat, baik pengetahuan teori maupun praktik yang akan dilaksanakan di tempat kerja yang Bapak/Ibu pimpin. Adapun pelaksanaan kegiatan Kerja Praktek akan dilakukan pada Tanggal <strong>{tanggalMulai} s/d {tanggalSelesai}</strong>.
+              Bermaksud akan mengadakan kegiatan {namaKegiatan} dalam rangka peningkatan profil kemampuan, terbentuknya etos kerja dan wawasan pekerjaan serta menerapkan pengetahuan yang didapat, baik pengetahuan teori maupun praktik yang akan dilaksanakan di tempat kerja yang Bapak/Ibu pimpin. Adapun pelaksanaan kegiatan {namaKegiatan} akan dilakukan pada Tanggal <strong>{tanggalMulai} s/d {tanggalSelesai}</strong>.
             </p>
             <p className="mt-1">
               Apabila berkenan mohon kiranya kepada yang bersangkutan diberikan kemudahan, dengan ketentuan sebagai berikut:
@@ -176,11 +187,11 @@ export default async function SuratIzinKesbangpolPage(props: { params: Promise<{
           </div>
 
           <ol className="list-decimal pl-6 space-y-0.5 mt-0.5 text-[11px]">
-            <li>Pada prinsipnya kami tidak keberatan sepanjang instansi tempat lokasi Kerja Praktek memberikan izin;</li>
+            <li>Pada prinsipnya kami tidak keberatan sepanjang instansi tempat lokasi {namaKegiatan} memberikan izin;</li>
             <li>Melaporkan kedatangan kepada Instansi dimaksud dengan menunjukkan surat ini;</li>
             <li>Tidak diperkenankan melakukan kegiatan yang tidak sesuai/tidak ada kaitannya dengan topik masalah/tujuan akademik;</li>
             <li>Apabila kegiatan dimaksud belum selesai, agar menyampaikan permohonan perpanjangan oleh instansi pemohon ditujukan kepada Kepala Bakesbangpol Kabupaten Bekasi;</li>
-            <li>Setelah selesai melaksanakan kegiatan Kerja Praktek, agar melaporkan hasilnya kepada Plt. Bupati Bekasi Up Plt. Kepala Bakesbangpol Kabupaten Bekasi;</li>
+            <li>Setelah selesai melaksanakan kegiatan {namaKegiatan}, agar melaporkan hasilnya kepada Plt. Bupati Bekasi Up Plt. Kepala Bakesbangpol Kabupaten Bekasi;</li>
             <li>Surat ini akan dicabut dan dinyatakan tidak berlaku apabila ternyata yang bersangkutan tidak memenuhi ketentuan-ketentuan sebagaimana tersebut di atas.</li>
           </ol>
 
@@ -218,7 +229,7 @@ export default async function SuratIzinKesbangpolPage(props: { params: Promise<{
           <p>Tembusan disampaikan kepada Yth:</p>
           <ol className="list-decimal pl-4">
             <li>Plt. Bupati Bekasi (sebagai laporan);</li>
-            <li>Kepala Instansi/Kampus Asal Mahasiswa.</li>
+            <li>Kepala Instansi / Kampus / Sekolah Asal Peserta.</li>
           </ol>
         </div>
 

@@ -46,9 +46,9 @@ export default function RegisterClient({ isRegistrationOpen, appLogo }: { isRegi
       setError(result.error);
     } else if (result.success) {
       MySwal.fire({
-        icon: result.warning ? "warning" : "success",
+        icon: "success",
         title: "Pendaftaran Berhasil!",
-        text: result.warning || "Silakan cek kotak masuk atau folder spam email Anda untuk link verifikasi.",
+        text: "Akun Anda sudah aktif dan langsung terverifikasi. Silakan login untuk melanjutkan.",
         confirmButtonColor: "#10b981",
         confirmButtonText: "Ke Halaman Login",
       }).then(() => {

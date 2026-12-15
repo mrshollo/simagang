@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Clock, Search, CheckCircle2, XCircle, MessageSquareQuote, FileText } from "lucide-react";
+import { Clock, Search, CheckCircle2, XCircle, MessageSquareQuote, FileText, CreditCard } from "lucide-react";
 
 export function PendaftaranDetailModal({ p }: { p: any }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -154,6 +154,18 @@ export function PendaftaranDetailModal({ p }: { p: any }) {
                   </p>
                 </div>
               )}
+
+              {/* ID Card Button */}
+              <div className="mt-3 pt-3 border-t border-border/50">
+                <a
+                  href={`/dokumen/id-card/${p.userId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 w-full text-center text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg transition-colors shadow-sm"
+                >
+                  <CreditCard className="w-3.5 h-3.5" /> Cetak ID Card Peserta Magang
+                </a>
+              </div>
             </div>
           )}
         </div>

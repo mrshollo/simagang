@@ -7,8 +7,11 @@ import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ProsesModal } from "./proses-modal";
 import { SelesaiMagangBtn } from "./selesai-magang-btn";
+import { AdminPindahDivisiModal } from "@/components/admin-pindah-divisi-modal";
+import { IdCardModal } from "@/components/id-card-modal";
 import { ClientSearch } from "../../mahasiswa/pendaftaran/client-search";
 import { PaginationControls } from "@/components/pagination-controls";
+import { ExportReportButtons } from "@/components/export-report-buttons";
 
 export default async function PendaftaranAdminDinasPage(props: { searchParams: Promise<{ q?: string, page?: string }> }) {
   const session = await getServerSession(authOptions);
@@ -45,37 +48,114 @@ export default async function PendaftaranAdminDinasPage(props: { searchParams: P
     ];
   }
 
-  const [totalCount, pendaftaranList] = await Promise.all([
+  const [totalCount, pendaftaranList, dinas, allPendaftaranExport] = await Promise.all([
     prisma.pendaftaran.count({ where: whereCondition }),
     prisma.pendaftaran.findMany({
       where: whereCondition,
       include: {
         user: true,
-        lowongan: true
+        lowongan: {
+          include: {
+            dinas: true
+          }
+        }
       },
       orderBy: { createdAt: 'desc' },
       skip,
       take: limit
+    }),
+    prisma.dinas.findUnique({
+      where: { id: session.user.dinasId },
+      select: { namaDinas: true }
+    }),
+    prisma.pendaftaran.findMany({
+      where: whereCondition,
+      include: {
+        user: true,
+        lowongan: {
+          include: {
+            dinas: true
+          }
+        }
+      },
+      orderBy: { createdAt: 'desc' }
     })
   ]);
 
   const totalPages = Math.ceil(totalCount / limit);
+  const dinasName = dinas?.namaDinas || "Instansi Pemerintah Kabupaten Bekasi";
+
+  const exportHeaders = [
+    "Nama Lengkap",
+    "NIK",
+    "Asal Kampus / Sekolah",
+    "Jurusan",
+    "Posisi Dilamar",
+    "Status Berkas",
+    "Periode Magang",
+    "No. WhatsApp / HP",
+    "Email",
+    "Tanggal Mendaftar",
+    "Catatan Dinas",
+  ];
+
+  const exportRows = allPendaftaranExport.map((p) => [
+    p.user?.namaLengkap || "-",
+    p.user?.nik || "-",
+    p.user?.asalKampus || "-",
+    p.user?.jurusan || "-",
+    p.lowongan?.posisi || "-",
+    p.status,
+    p.tanggalMulai && p.tanggalSelesai
+      ? `${new Date(p.tanggalMulai).toLocaleDateString("id-ID")} - ${new Date(p.tanggalSelesai).toLocaleDateString("id-ID")}`
+      : "-",
+    p.user?.noTelp || "-",
+    p.user?.email || "-",
+    new Date(p.createdAt).toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }),
+    p.catatanDinas || "-",
+  ]);
+
+  const countDiterima = allPendaftaranExport.filter((p) => p.status === "DITERIMA").length;
+  const countReview = allPendaftaranExport.filter((p) => ["PENDING", "REVIEW"].includes(p.status)).length;
+  const countSelesai = allPendaftaranExport.filter((p) => p.status === "SELESAI").length;
+  const countDitolak = allPendaftaranExport.filter((p) => p.status === "DITOLAK").length;
 
   return (
     <div className="space-y-8 w-full max-w-none pb-10">
-      <div className="flex flex-row items-center justify-between gap-4 w-full mb-2">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2 text-foreground">
-            <FileText className="h-6 w-6 text-indigo-500" /> Pendaftar Masuk
+      <div className="flex flex-wrap items-center justify-between gap-4 w-full mb-2">
+        <div className="text-left flex-1 min-w-[260px]">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2 text-foreground">
+            <FileText className="h-5 w-5 sm:h-6 sm:w-6 text-indigo-500 shrink-0" /> 
+            <span>Pendaftar Masuk</span>
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
             Kelola permohonan magang dari pelamar (siswa/mahasiswa) yang mendaftar ke instansi Anda.
           </p>
         </div>
         
-        {/* Real-time Client Search Form */}
-        <div className="w-[320px] shrink-0">
-          <ClientSearch initialQuery={q} />
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto shrink-0">
+          <ExportReportButtons
+            title="Laporan Data Berkas Pendaftaran Magang"
+            subtitle="Rekapitulasi berkas pelamar masuk, status verifikasi administrasi, dan alokasi divisi."
+            dinasName={dinasName}
+            filename={`laporan_pendaftar_${dinasName.toLowerCase().replace(/[^a-z0-9]/g, "_")}`}
+            headers={exportHeaders}
+            rows={exportRows}
+            summaryStats={[
+              { label: "Total Berkas", value: `${allPendaftaranExport.length} Orang` },
+              { label: "Diterima (Aktif)", value: `${countDiterima} Orang` },
+              { label: "Dalam Seleksi", value: `${countReview} Orang` },
+              { label: "Selesai Magang", value: `${countSelesai} Orang` },
+            ]}
+          />
+          {/* Real-time Client Search Form */}
+          <div className="w-full sm:w-[260px] md:w-[300px]">
+            <ClientSearch initialQuery={q} />
+          </div>
         </div>
       </div>
 
@@ -122,7 +202,7 @@ export default async function PendaftaranAdminDinasPage(props: { searchParams: P
                   </p>
                   <p className="flex items-start gap-2">
                     <GraduationCap className="w-4 h-4 text-foreground/40 shrink-0 mt-0.5" />
-                    <span className="line-clamp-1">{p.user.asalKampus || "-"}</span>
+                    <span className="line-clamp-1">{(p.user as any).jenjangPendidikan ? `${(p.user as any).jenjangPendidikan} • ` : ""}{p.user.asalKampus || "-"}</span>
                   </p>
                   {p.status === "DITERIMA" && p.tanggalMulai && p.tanggalSelesai && (
                     <div className="flex items-center gap-1.5 text-[11px] font-bold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/30 px-2.5 py-1.5 rounded-lg w-fit border border-teal-100 dark:border-teal-900/50 mt-2">
@@ -160,20 +240,57 @@ export default async function PendaftaranAdminDinasPage(props: { searchParams: P
                     )}
                   </div>
                   
-                  <div className="flex items-center gap-2">
-                    {/* Only show Proses for statuses that can still be processed */}
-                    {["PENDING", "REVIEW", "DITERIMA"].includes(p.status) && (
-                      <div className="flex-1">
-                        <ProsesModal 
-                          pendaftaranId={p.id} 
-                          currentStatus={p.status} 
-                          currentCatatan={p.catatanDinas} 
-                        />
-                      </div>
-                    )}
-                    {(p.status === "DITERIMA" || p.status === "SELESAI") && (
-                      <div className="flex-1">
-                        <SelesaiMagangBtn pendaftaranId={p.id} statusPendaftaran={p.status} />
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      {/* Only show Proses for statuses that can still be processed */}
+                      {["PENDING", "REVIEW", "DITERIMA"].includes(p.status) && (
+                        <div className="flex-1">
+                          <ProsesModal 
+                            pendaftaranId={p.id} 
+                            currentStatus={p.status} 
+                            currentCatatan={p.catatanDinas} 
+                          />
+                        </div>
+                      )}
+                      {(p.status === "DITERIMA" || p.status === "SELESAI") && (
+                        <div className="flex-1">
+                          <SelesaiMagangBtn pendaftaranId={p.id} statusPendaftaran={p.status} />
+                        </div>
+                      )}
+                    </div>
+
+                    {p.status === "DITERIMA" && (
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1">
+                          <IdCardModal
+                            student={{
+                              id: p.user.id,
+                              namaLengkap: p.user.namaLengkap,
+                              email: p.user.email,
+                              nik: p.user.nik,
+                              asalKampus: p.user.asalKampus,
+                              jurusan: p.user.jurusan,
+                              jenjangPendidikan: (p.user as any).jenjangPendidikan,
+                              noTelp: p.user.noTelp,
+                              fotoProfile: p.user.fotoProfile,
+                              statusMagang: (p.user as any).statusMagang,
+                              dinasName: p.lowongan.dinas?.namaDinas || dinasName,
+                              posisi: p.lowongan.posisi,
+                              tanggalMulai: p.tanggalMulai ? p.tanggalMulai.toISOString() : null,
+                              tanggalSelesai: p.tanggalSelesai ? p.tanggalSelesai.toISOString() : null,
+                            }}
+                          />
+                        </div>
+                        <div className="flex-1">
+                          <AdminPindahDivisiModal
+                            pendaftaranId={p.id}
+                            currentLowonganId={p.lowonganId}
+                            currentLowonganName={p.lowongan.posisi}
+                            dinasId={p.lowongan.dinasId}
+                            dinasName={p.lowongan.dinas?.namaDinas || "Instansi"}
+                            mahasiswaName={p.user.namaLengkap || "Peserta"}
+                          />
+                        </div>
                       </div>
                     )}
                   </div>

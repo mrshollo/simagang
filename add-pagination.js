@@ -1,4 +1,4 @@
-const fs = require('fs');
+2const fs = require('fs');
 const path = require('path');
 
 function walkDir(dir, callback) {
@@ -29,15 +29,15 @@ walkDir(dashboardDir, (filePath) => {
 
       // Exclude small tables like dashboard summaries if they only take a few, but let's apply to all as requested
       // We will replace the searchParams to include page
-      
+
       let newContent = content;
-      
+
       // 1. Add import
       newContent = newContent.replace('import prisma from "@/lib/prisma";', 'import prisma from "@/lib/prisma";\nimport { PaginationControls } from "@/components/pagination-controls";');
 
       // 2. Add searchParams if not exists, or replace existing
       if (newContent.includes('export default async function')) {
-        newContent = newContent.replace(/export default async function ([a-zA-Z0-9_]+)\(\s*(?:props:\s*\{[^}]*\}\s*)?\)\s*\{/, 
+        newContent = newContent.replace(/export default async function ([a-zA-Z0-9_]+)\(\s*(?:props:\s*\{[^}]*\}\s*)?\)\s*\{/,
           'export default async function $1(props: { searchParams: Promise<{ q?: string, page?: string }> }) {');
       }
 
@@ -55,7 +55,7 @@ walkDir(dashboardDir, (filePath) => {
 
   const totalPages = Math.ceil(totalCount / limit);
 `;
-      
+
       // Replace the old findMany
       newContent = newContent.replace(match[0], paginationLogic);
 

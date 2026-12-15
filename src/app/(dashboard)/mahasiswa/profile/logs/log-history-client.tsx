@@ -72,11 +72,25 @@ export function LogHistoryClient({ logs }: { logs: any[] }) {
                 timeStyle: "short",
               });
               
-              // Cek apakah ini log hasil revert
+              // Cek apakah ini log hasil revert atau update berkas
               let isRevertedLog = false;
+              let fileLabel = "";
               try {
                 const dataBaru = JSON.parse(log.dataBaru);
                 if (dataBaru.revertedFrom) isRevertedLog = true;
+                if (dataBaru.fileLabel) {
+                  fileLabel = dataBaru.fileLabel;
+                } else if (dataBaru.fileCv) {
+                  fileLabel = "Curriculum Vitae (CV)";
+                } else if (dataBaru.fileSuratKampus) {
+                  fileLabel = "Surat Pengantar Kampus/Sekolah";
+                } else if (dataBaru.fileKtp) {
+                  fileLabel = "KTP";
+                } else if (dataBaru.fileKtm) {
+                  fileLabel = "KTM / Kartu Pelajar";
+                } else if (dataBaru.fotoProfile && !dataBaru.namaLengkap) {
+                  fileLabel = "Foto Profil";
+                }
               } catch (e) {}
 
               return (
@@ -90,12 +104,16 @@ export function LogHistoryClient({ logs }: { logs: any[] }) {
                         <span className="text-[10px] bg-amber-500/10 text-amber-600 border border-amber-500/20 px-2 py-0.5 rounded-full uppercase tracking-wider font-bold">
                           Revert Action
                         </span>
+                      ) : fileLabel ? (
+                        <span className="text-[10px] bg-indigo-500/10 text-indigo-600 border border-indigo-500/20 px-2 py-0.5 rounded-full font-bold">
+                          Pembaruan Berkas: {fileLabel}
+                        </span>
                       ) : (
                         <span className="text-[10px] bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 px-2 py-0.5 rounded-full uppercase tracking-wider font-bold">
-                          Update Profil
+                          Update Biodata Profil
                         </span>
                       )}
-                      <span className="text-xs text-muted-foreground">ID: {log.id}</span>
+                      <span className="text-xs text-muted-foreground font-mono">ID: {log.id.slice(-8)}</span>
                     </div>
                   </td>
                   <td className="px-6 py-4 text-right">

@@ -29,13 +29,26 @@ export default async function KelolaMahasiswaPage(props: { searchParams: Promise
         role: true,
         asalKampus: true,
         jurusan: true,
+        jenjangPendidikan: true,
         noTelp: true,
+        nik: true,
+        fotoProfile: true,
         statusMagang: true,
         createdAt: true,
         dinasId: true,
         dinas: { select: { namaDinas: true } },
+        pendaftaran: {
+          where: { status: "DITERIMA" },
+          include: {
+            lowongan: {
+              include: { dinas: true }
+            }
+          },
+          orderBy: { createdAt: "desc" },
+          take: 1
+        },
         _count: { select: { pendaftaran: true } },
-      },
+      } as any,
       skip,
       take: limit
     })

@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { ProsesPindahModal } from "./proses-pindah-modal";
 import { ClientSearch } from "../../mahasiswa/pendaftaran/client-search";
 import { PaginationControls } from "@/components/pagination-controls";
+import { ExportReportButtons } from "@/components/export-report-buttons";
 
 export default async function PermohonanPindahAdminDinasPage(props: { searchParams: Promise<{ q?: string, page?: string }> }) {
   const session = await getServerSession(authOptions);
@@ -36,7 +37,7 @@ export default async function PermohonanPindahAdminDinasPage(props: { searchPara
       } : {})
   };
 
-  const [totalCount, permohonanList] = await Promise.all([
+  const [totalCount, permohonanList, dinas, allPermohonanExport] = await Promise.all([
     prisma.permohonanPindah.count({ where: whereCondition }),
     prisma.permohonanPindah.findMany({
       where: whereCondition,
@@ -48,25 +49,84 @@ export default async function PermohonanPindahAdminDinasPage(props: { searchPara
       orderBy: { createdAt: 'desc' },
       skip,
       take: limit
+    }),
+    prisma.dinas.findUnique({
+      where: { id: session.user.dinasId },
+      select: { namaDinas: true }
+    }),
+    prisma.permohonanPindah.findMany({
+      where: whereCondition,
+      include: {
+        user: true,
+        lowonganAsal: true,
+        lowonganTujuan: true
+      },
+      orderBy: { createdAt: 'desc' }
     })
   ]);
 
   const totalPages = Math.ceil(totalCount / limit);
+  const dinasName = dinas?.namaDinas || "Instansi Pemerintah Kabupaten Bekasi";
+
+  const exportHeaders = [
+    "Nama Lengkap",
+    "Divisi / Unit Asal",
+    "Divisi / Unit Tujuan",
+    "Status Pengajuan",
+    "Alasan Permohonan",
+    "Tanggal Diajukan",
+    "Catatan Dinas",
+  ];
+
+  const exportRows = allPermohonanExport.map((p) => [
+    p.user?.namaLengkap || "-",
+    p.lowonganAsal?.posisi || "-",
+    p.lowonganTujuan?.posisi || "-",
+    p.status,
+    p.alasan || "-",
+    new Date(p.createdAt).toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }),
+    p.catatanDinas || "-",
+  ]);
+
+  const countDisetujui = allPermohonanExport.filter((p) => p.status === "DISETUJUI").length;
+  const countPending = allPermohonanExport.filter((p) => p.status === "PENDING").length;
+  const countDitolak = allPermohonanExport.filter((p) => p.status === "DITOLAK").length;
 
   return (
     <div className="space-y-8 w-full max-w-none pb-10">
-      <div className="flex flex-row items-center justify-between gap-4 w-full mb-2">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2 text-foreground">
-            <ArrowRightLeft className="h-6 w-6 text-indigo-500" /> Permohonan Pindah Divisi
+      <div className="flex flex-wrap items-center justify-between gap-4 w-full mb-2">
+        <div className="text-left flex-1 min-w-[260px]">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2 text-foreground">
+            <ArrowRightLeft className="h-5 w-5 sm:h-6 sm:w-6 text-indigo-500 shrink-0" /> 
+            <span>Permohonan Pindah Divisi</span>
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
             Kelola pengajuan pindah divisi/lowongan dari peserta magang di instansi Anda.
           </p>
         </div>
         
-        <div className="w-[320px] shrink-0">
-          <ClientSearch initialQuery={q} />
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto shrink-0">
+          <ExportReportButtons
+            title="Laporan Permohonan Pindah Divisi Magang"
+            subtitle="Rekapitulasi berkas pengajuan rotasi internal divisi magang di lingkungan dinas."
+            dinasName={dinasName}
+            filename={`laporan_pindah_divisi_${dinasName.toLowerCase().replace(/[^a-z0-9]/g, "_")}`}
+            headers={exportHeaders}
+            rows={exportRows}
+            summaryStats={[
+              { label: "Total Permohonan", value: `${allPermohonanExport.length} Berkas` },
+              { label: "Disetujui", value: `${countDisetujui} Orang` },
+              { label: "Menunggu Review", value: `${countPending} Orang` },
+              { label: "Ditolak", value: `${countDitolak} Orang` },
+            ]}
+          />
+          <div className="w-full sm:w-[260px] md:w-[300px]">
+            <ClientSearch initialQuery={q} />
+          </div>
         </div>
       </div>
 

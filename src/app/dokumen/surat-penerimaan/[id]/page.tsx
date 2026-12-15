@@ -137,7 +137,12 @@ export default async function SuratPenerimaanPage(props: { params: Promise<{ id:
                 <td className="font-semibold">{pendaftaran.user.asalKampus || "-"}</td>
               </tr>
               <tr>
-                <td className="w-48 py-1">Jurusan</td>
+                <td className="w-48 py-1">Jenjang Pendidikan</td>
+                <td className="w-4 py-1">:</td>
+                <td className="font-semibold">{(pendaftaran.user as any).jenjangPendidikan || "S1"}</td>
+              </tr>
+              <tr>
+                <td className="w-48 py-1">Jurusan / Program Keahlian</td>
                 <td className="w-4 py-1">:</td>
                 <td className="font-semibold">{pendaftaran.user.jurusan || "-"}</td>
               </tr>

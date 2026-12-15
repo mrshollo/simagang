@@ -36,10 +36,6 @@ export const authOptions: NextAuthOptions = {
 
         if (!isPasswordValid) return null;
 
-        if (user.role === "MAHASISWA" && !user.isVerified) {
-          throw new Error("Email belum diverifikasi. Silakan cek email Anda.");
-        }
-
         return {
           id: user.id,
           email: user.email,

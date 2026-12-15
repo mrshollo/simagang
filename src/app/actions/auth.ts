@@ -47,39 +47,18 @@ export async function registerMahasiswa(formData: FormData) {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const verificationToken = randomBytes(32).toString("hex");
-    const expires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
 
-    // Create user and token in a transaction
-    await prisma.$transaction(async (tx) => {
-      const user = await tx.user.create({
-        data: {
-          namaLengkap,
-          email,
-          noTelp,
-          password: hashedPassword,
-          role: "MAHASISWA",
-          isVerified: false,
-        },
-      });
-
-      await tx.verificationToken.create({
-        data: {
-          email: user.email,
-          token: verificationToken,
-          expires,
-        },
-      });
+    // Create mahasiswa user directly verified without requiring email/OTP verification
+    await prisma.user.create({
+      data: {
+        namaLengkap,
+        email,
+        noTelp,
+        password: hashedPassword,
+        role: "MAHASISWA",
+        isVerified: true,
+      },
     });
-
-    // Send email asynchronously so we don't block the UI too long
-    const emailRes = await sendVerificationEmail(email, verificationToken);
-    if (!emailRes.success) {
-      return { 
-        success: true, 
-        warning: "Akun berhasil dibuat tetapi gagal mengirim email verifikasi. Silakan hubungi admin." 
-      };
-    }
 
     return { success: true };
   } catch (error) {

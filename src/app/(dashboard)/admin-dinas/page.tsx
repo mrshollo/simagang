@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, FileText, UserCheck, Plus, Sparkles, Activity, ChevronRight, Clock, ShieldCheck, CheckCircle2, XCircle } from "lucide-react";
+import { Briefcase, FileText, UserCheck, Plus, Sparkles, Activity, ChevronRight, Clock, ShieldCheck, CheckCircle2, XCircle, GraduationCap } from "lucide-react";
 import prisma from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -29,9 +29,14 @@ export default async function AdminDinasDashboard() {
     orderBy: { createdAt: "desc" }
   });
 
-  const pendaftarCount = await prisma.pendaftaran.count({
-    where: { lowongan: { dinasId: session.user.dinasId as string } }
-  });
+  const [pendaftarCount, pesertaAktifCount] = await Promise.all([
+    prisma.pendaftaran.count({
+      where: { lowongan: { dinasId: session.user.dinasId as string } }
+    }),
+    prisma.pendaftaran.count({
+      where: { lowongan: { dinasId: session.user.dinasId as string }, status: "DITERIMA" }
+    })
+  ]);
 
   let totalPending = 0;
   let totalDisetujui = 0;
@@ -80,6 +85,11 @@ export default async function AdminDinasDashboard() {
                   Kelola Pendaftar
                 </Button>
               </Link>
+              <Link href="/admin-dinas/peserta-aktif">
+                <Button variant="outline" className="bg-emerald-500/20 border-emerald-400/40 text-emerald-100 hover:bg-emerald-500/30 hover:text-white font-medium rounded-xl px-5 h-10 text-xs sm:text-sm transition-all gap-1.5">
+                  <GraduationCap className="h-4 w-4 text-emerald-300" /> Peserta Aktif
+                </Button>
+              </Link>
             </div>
           </div>
           
@@ -113,38 +123,60 @@ export default async function AdminDinasDashboard() {
       )}
 
       {/* Stat Grid */}
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card className="bg-card/50 border-border/40 backdrop-blur-xl rounded-2xl overflow-hidden hover:shadow-lg transition-all hover:bg-card group cursor-default">
-          <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Lowongan Magang</CardTitle>
-            <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-blue-500/10 to-indigo-500/10 border border-blue-500/20 flex items-center justify-center text-blue-500 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300">
-              <Briefcase className="h-6 w-6" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-4xl font-black text-foreground tracking-tight">{lowonganCount}</div>
-            <p className="text-sm text-muted-foreground mt-2 font-medium flex items-center gap-1.5">
-              <Activity className="w-4 h-4" /> Posisi Terbuka Saat Ini
-            </p>
-          </CardContent>
-          <div className="h-1 w-full bg-gradient-to-r from-blue-500 to-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity" />
-        </Card>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <Link href="/admin-dinas/lowongan" className="block group">
+          <Card className="bg-card/50 border-border/40 backdrop-blur-xl rounded-2xl overflow-hidden hover:shadow-lg transition-all hover:bg-card cursor-pointer h-full">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+              <CardTitle className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Lowongan Magang</CardTitle>
+              <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-blue-500/10 to-indigo-500/10 border border-blue-500/20 flex items-center justify-center text-blue-500 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300">
+                <Briefcase className="h-6 w-6" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-4xl font-black text-foreground tracking-tight">{lowonganCount}</div>
+              <p className="text-sm text-muted-foreground mt-2 font-medium flex items-center gap-1.5">
+                <Activity className="w-4 h-4" /> Posisi Terbuka Saat Ini
+              </p>
+            </CardContent>
+            <div className="h-1 w-full bg-gradient-to-r from-blue-500 to-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+          </Card>
+        </Link>
 
-        <Card className="bg-card/50 border-border/40 backdrop-blur-xl rounded-2xl overflow-hidden hover:shadow-lg transition-all hover:bg-card group cursor-default">
-          <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Total Berkas Masuk</CardTitle>
-            <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-teal-500/10 to-emerald-500/10 border border-teal-500/20 flex items-center justify-center text-teal-600 dark:text-teal-400 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
-              <FileText className="h-6 w-6" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-4xl font-black text-foreground tracking-tight">{pendaftarCount}</div>
-            <p className="text-sm text-teal-600 dark:text-teal-400 mt-2 font-medium flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4" /> Mahasiswa Mendaftar
-            </p>
-          </CardContent>
-          <div className="h-1 w-full bg-gradient-to-r from-teal-500 to-emerald-500 opacity-0 group-hover:opacity-100 transition-opacity" />
-        </Card>
+        <Link href="/admin-dinas/pendaftaran" className="block group">
+          <Card className="bg-card/50 border-border/40 backdrop-blur-xl rounded-2xl overflow-hidden hover:shadow-lg transition-all hover:bg-card cursor-pointer h-full">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+              <CardTitle className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Total Berkas Masuk</CardTitle>
+              <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-teal-500/10 to-emerald-500/10 border border-teal-500/20 flex items-center justify-center text-teal-600 dark:text-teal-400 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
+                <FileText className="h-6 w-6" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-4xl font-black text-foreground tracking-tight">{pendaftarCount}</div>
+              <p className="text-sm text-teal-600 dark:text-teal-400 mt-2 font-medium flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4" /> Mahasiswa Mendaftar
+              </p>
+            </CardContent>
+            <div className="h-1 w-full bg-gradient-to-r from-teal-500 to-emerald-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+          </Card>
+        </Link>
+
+        <Link href="/admin-dinas/peserta-aktif" className="block group sm:col-span-2 lg:col-span-1">
+          <Card className="bg-card/50 border-border/40 backdrop-blur-xl rounded-2xl overflow-hidden hover:shadow-lg transition-all hover:bg-card cursor-pointer h-full border-emerald-500/20">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+              <CardTitle className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Peserta Magang Aktif</CardTitle>
+              <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-emerald-500/10 to-teal-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
+                <GraduationCap className="h-6 w-6" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-4xl font-black text-foreground tracking-tight">{pesertaAktifCount}</div>
+              <p className="text-sm text-emerald-600 dark:text-emerald-400 mt-2 font-medium flex items-center gap-1.5">
+                <UserCheck className="w-4 h-4" /> Sedang Aktif Bertugas
+              </p>
+            </CardContent>
+            <div className="h-1 w-full bg-gradient-to-r from-emerald-500 to-teal-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+          </Card>
+        </Link>
       </div>
 
       {/* Recent Applications List */}
