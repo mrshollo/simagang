@@ -55,23 +55,37 @@ npm install
 ```
 
 ### 2. Setup Environment Variables
-Buat file `.env` di *root directory* dan sesuaikan koneksi *database* Anda. Contoh:
+Salin file `.env.example` menjadi `.env`, lalu sesuaikan nilainya (minimal `DATABASE_URL`, `NEXTAUTH_URL`, dan `NEXTAUTH_SECRET`):
+```bash
+cp .env.example .env
+```
+Contoh isi `.env`:
 ```env
 DATABASE_URL="postgresql://postgres:password@localhost:5432/simagang?schema=public"
-# Tambahkan env lain jika ada (misal: NEXTAUTH_SECRET, dll)
+NEXTAUTH_URL="http://localhost:3000"
+NEXTAUTH_SECRET="ganti-dengan-random-string-yang-aman"
+UPLOADTHING_TOKEN=""
 ```
+*(Untuk generate `NEXTAUTH_SECRET` secara acak di Linux/macOS bisa jalankan `openssl rand -base64 32`.)*
 
-### 3. Setup Database (Prisma)
-Jalankan migrasi untuk men-sinkronisasi skema ke database:
-```bash
-npx prisma db push
-# atau
-npx prisma migrate dev --name init
-```
-*(Opsional)* Generate Prisma Client:
+### 3. Setup Database & Seed Data Awal (Prisma)
+Pastikan service PostgreSQL sudah berjalan dan database target sudah dibuat, lalu sinkronkan skema dari `prisma/schema.prisma`:
 ```bash
 npx prisma generate
+npx prisma db push
 ```
+Selanjutnya, isi data awal (*Super Admin, Admin Dinas, Admin Kesbangpol, Mahasiswa contoh, dan lowongan contoh*) menggunakan `prisma/seed.ts`:
+```bash
+npx prisma db seed
+```
+
+> **Akun Bawaan Hasil Seeding** (password semua akun: `password123`):
+> - **Super Admin:** `superadmin@bekasikab.go.id`
+> - **Admin Dinas (Diskominfosantik):** `admin.kominfo@bekasikab.go.id`
+> - **Admin Kesbangpol:** `admin.kesbangpol@bekasikab.go.id`
+> - **Mahasiswa:** `mahasiswa@gmail.com`
+
+*(Alternatif di mode development: endpoint `GET /api/seed` juga tersedia untuk mengisi data contoh saat `NODE_ENV !== "production"`.)*
 
 ### 4. Jalankan Development Server
 ```bash
