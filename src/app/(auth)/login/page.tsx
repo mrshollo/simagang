@@ -5,7 +5,7 @@ import { signIn } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Building2, ShieldCheck, UserCheck, GraduationCap, ArrowLeft, Eye, EyeOff, Lock, Mail, Sparkles, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Building2, ArrowLeft, Eye, EyeOff, Lock, Mail, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { resendVerificationEmailAction } from "@/app/actions/auth";
@@ -75,13 +75,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleQuickFill = (roleEmail: string) => {
-    setEmail(roleEmail);
-    setPassword("password123");
-    setError("");
-    setSuccess("");
-  };
-
   const handleResendSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!resendEmail) {
@@ -126,28 +119,6 @@ export default function LoginPage() {
             )}
             <h1 className="text-3xl font-black text-foreground">SIMAGANG</h1>
             <p className="text-muted-foreground text-sm mt-1">Masuk untuk melanjutkan ke sistem.</p>
-          </div>
-
-          {/* Quick Demo Pill Selector */}
-          <div className="mb-6 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50">
-            <div className="flex items-center gap-1.5 mb-2.5 px-1 justify-center">
-              <Sparkles className="h-3.5 w-3.5 text-emerald-500" />
-              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Jalan Pintas Akun Tes</span>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              <button onClick={() => handleQuickFill("superadmin@bekasikab.go.id")} type="button" className="group p-2 rounded-xl bg-white dark:bg-background border border-emerald-100 dark:border-emerald-900 hover:border-emerald-500/50 hover:shadow-sm transition-all flex flex-col items-center gap-1.5 cursor-pointer">
-                <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform" />
-                <span className="text-[10px] font-medium text-muted-foreground group-hover:text-foreground">Super Admin</span>
-              </button>
-              <button onClick={() => handleQuickFill("admin.kominfo@bekasikab.go.id")} type="button" className="group p-2 rounded-xl bg-white dark:bg-background border border-emerald-100 dark:border-emerald-900 hover:border-blue-500/50 hover:shadow-sm transition-all flex flex-col items-center gap-1.5 cursor-pointer">
-                <UserCheck className="h-4 w-4 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform" />
-                <span className="text-[10px] font-medium text-muted-foreground group-hover:text-foreground">Admin Dinas</span>
-              </button>
-              <button onClick={() => handleQuickFill("mahasiswa@gmail.com")} type="button" className="group p-2 rounded-xl bg-white dark:bg-background border border-emerald-100 dark:border-emerald-900 hover:border-amber-500/50 hover:shadow-sm transition-all flex flex-col items-center gap-1.5 cursor-pointer">
-                <GraduationCap className="h-4 w-4 text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform" />
-                <span className="text-[10px] font-medium text-muted-foreground group-hover:text-foreground">Peserta</span>
-              </button>
-            </div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
