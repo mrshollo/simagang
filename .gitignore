@@ -46,5 +46,7 @@ package-lock.json
 AGENTS.md
 CLAUDE.md
 migrasi-vps/
+MIGRASI_VPS.md
+scripts/
 *.sql
 *.dump
