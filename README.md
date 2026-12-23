@@ -107,3 +107,7 @@ Buka browser dan akses: [http://localhost:3000](http://localhost:3000)
 ## 📜 Lisensi & Atribusi
 
 Proyek ini dibangun secara eksklusif untuk **Pemerintah Kabupaten Bekasi**. Segala bentuk kontribusi dan *feedback* dapat diajukan melalui *Pull Request* di repository ini.
+
+## Kontributor
+- Wina Rahma Alia (2306004)
+- Marshep Ollo (2306053)
