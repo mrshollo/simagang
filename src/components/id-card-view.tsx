@@ -340,7 +340,9 @@ export function IdCardFront({ data }: { data: IdCardData }) {
             display: "inline-block",
           }}
         >
-          {data.nik ? `NIK: ${data.nik}` : `ID: ${data.id.slice(-8).toUpperCase()}`}
+          {data.nik && data.nik.length >= 4
+            ? `NIK: ************${data.nik.slice(-4)}`
+            : `ID: ${data.id.slice(-8).toUpperCase()}`}
         </div>
 
         {/* Data Box Akademik & Penugasan */}

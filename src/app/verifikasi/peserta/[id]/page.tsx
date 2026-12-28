@@ -1,75 +1,64 @@
 import prisma from "@/lib/prisma";
 import Image from "next/image";
+import { headers } from "next/headers";
 import {
   ShieldCheck,
   ShieldAlert,
-  CheckCircle2,
   GraduationCap,
   Building2,
   Calendar,
   Award,
   AlertTriangle,
-  QrCode,
   Clock,
   FileCheck,
-  ExternalLink,
-  ChevronRight,
   Search,
 } from "lucide-react";
 import { PEMKAB_BEKASI_LOGO } from "@/lib/official-logo";
+import { checkRateLimit } from "@/lib/rate-limit";
 import Link from "next/link";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export async function generateMetadata(props: {
-  params: Promise<{ id: string }>;
-}): Promise<Metadata> {
-  const { id } = await props.params;
-  const student = await prisma.user.findFirst({
-    where: { OR: [{ id }, { nik: id }] },
-    select: { namaLengkap: true, role: true },
-  });
+function isValidVerificationId(raw: string): boolean {
+  const id = String(raw || "").trim();
+  // Reject NIK (10-20 pure digits) and malformed strings
+  if (/^\d+$/.test(id)) return false;
+  // Prisma cuid / high-entropy token (letters, digits, dash, underscore, min 16 chars)
+  return /^[a-zA-Z0-9_-]{16,80}$/.test(id);
+}
 
-  if (!student || student.role !== "MAHASISWA") {
-    return {
-      title: "Verifikasi ID Tidak Ditemukan - SIMAGANG Kab. Bekasi",
-      description: "Hasil verifikasi kartu tanda peserta magang Pemerintah Kabupaten Bekasi.",
-    };
-  }
+function maskNikStrict(nik?: string | null): string {
+  if (!nik || nik.length < 4) return "-";
+  return `************${nik.slice(-4)}`;
+}
 
+export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: `Verifikasi Resmi: ${student.namaLengkap} - SIMAGANG Kab. Bekasi`,
-    description: `Pemeriksaan keaslian dan status kepesertaan magang resmi atas nama ${student.namaLengkap} di Pemerintah Kabupaten Bekasi.`,
+    title: "Verifikasi Kartu Peserta - SIMAGANG Kab. Bekasi",
+    description: "Pemeriksaan keaslian dan status kepesertaan magang resmi di Pemerintah Kabupaten Bekasi.",
+    robots: {
+      index: false,
+      follow: false,
+    },
   };
 }
 
 export default async function VerifikasiPesertaPage(props: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await props.params;
+  const { id: rawId } = await props.params;
+  const id = String(rawId || "").trim();
 
-  // Cari mahasiswa berdasarkan ID internal atau NIK
-  const student = await prisma.user.findFirst({
-    where: {
-      OR: [{ id: id }, { nik: id }],
-    },
-    include: {
-      dinas: true,
-      pendaftaran: {
-        where: {
-          status: { in: ["DITERIMA", "SELESAI", "REVIEW", "PENDING"] },
-        },
-        include: {
-          lowongan: {
-            include: { dinas: true },
-          },
-        },
-        orderBy: { createdAt: "desc" },
-      },
-    },
-  });
+  // Rate limit berdasarkan IP untuk mencegah enumerasi ID / brute-force
+  const hdrs = await headers();
+  const clientIp = (
+    hdrs.get("x-real-ip") ||
+    hdrs.get("x-forwarded-for")?.split(",")[0] ||
+    "unknown"
+  ).trim();
+  const rl = checkRateLimit(`verifikasi:${clientIp}`, 15, 60_000);
 
   const now = new Date();
   const tanggalVerifikasi = now.toLocaleDateString("id-ID", {
@@ -84,7 +73,98 @@ export default async function VerifikasiPesertaPage(props: {
     second: "2-digit",
   });
 
-  // KONDISI 1: DATA TIDAK ADA ATAU BUKAN MAHASISWA (ID TIDAK VALID / PALSU)
+  if (!rl.allowed) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-amber-950/20 via-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 flex flex-col items-center justify-center p-4 sm:p-6 py-12">
+        <div className="max-w-md w-full bg-card rounded-3xl border border-amber-500/40 shadow-2xl overflow-hidden flex flex-col">
+          <div className="bg-gradient-to-r from-amber-700 via-amber-600 to-amber-800 text-white p-5 flex items-center gap-3.5 border-b-2 border-amber-300">
+            <img
+              src={PEMKAB_BEKASI_LOGO}
+              alt="Logo Pemkab Bekasi"
+              className="w-12 h-14 object-contain shrink-0 drop-shadow"
+            />
+            <div className="min-w-0">
+              <h2 className="text-xs font-black uppercase tracking-wider text-amber-100">
+                Pemerintah Kabupaten Bekasi
+              </h2>
+              <h3 className="text-sm font-extrabold truncate">
+                SIMAGANG • Verifikasi Dokumen
+              </h3>
+              <p className="text-[10px] text-amber-100/90 leading-tight mt-0.5">
+                Proteksi Keamanan Sistem
+              </p>
+            </div>
+          </div>
+
+          <div className="p-6 space-y-4 text-center">
+            <div className="w-12 h-12 rounded-full bg-amber-500/15 text-amber-600 flex items-center justify-center mx-auto">
+              <Clock className="w-6 h-6" />
+            </div>
+            <h1 className="text-base font-black text-foreground">
+              Terlalu Banyak Percobaan Verifikasi
+            </h1>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Demi mencegah penyalahgunaan dan melindungi data pribadi peserta (UU PDP), silakan tunggu{" "}
+              <strong>{rl.retryAfterSec} detik</strong> sebelum melakukan verifikasi kembali.
+            </p>
+            <div className="pt-2">
+              <Link
+                href="/verifikasi"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold"
+              >
+                Kembali ke Halaman Verifikasi
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Tolak pencarian menggunakan NIK / format ID tidak valid (HANYA boleh ID registrasi resmi / QR Code)
+  const isNikOrInvalid = !isValidVerificationId(id);
+
+  // Cari mahasiswa HANYA berdasarkan ID internal (TIDAK lagi berdasarkan NIK), dengan minimisasi field
+  const student = isNikOrInvalid
+    ? null
+    : await prisma.user.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          role: true,
+          namaLengkap: true,
+          nik: true,
+          fotoProfile: true,
+          asalKampus: true,
+          jurusan: true,
+          jenjangPendidikan: true,
+          statusMagang: true,
+          dinas: {
+            select: { namaDinas: true },
+          },
+          pendaftaran: {
+            where: {
+              status: { in: ["DITERIMA", "SELESAI", "REVIEW", "PENDING"] },
+            },
+            select: {
+              status: true,
+              tanggalMulai: true,
+              tanggalSelesai: true,
+              lowongan: {
+                select: {
+                  posisi: true,
+                  dinas: {
+                    select: { namaDinas: true },
+                  },
+                },
+              },
+            },
+            orderBy: { createdAt: "desc" },
+          },
+        },
+      });
+
+  // KONDISI 1: DATA TIDAK ADA / BUKAN MAHASISWA / PENCARIAN PAKAI NIK
   if (!student || student.role !== "MAHASISWA") {
     return (
       <div className="min-h-screen bg-gradient-to-b from-rose-950/20 via-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 flex flex-col items-center justify-center p-4 sm:p-6 py-12">
@@ -116,10 +196,12 @@ export default async function VerifikasiPesertaPage(props: {
             </div>
             <div>
               <span className="text-xs font-extrabold text-red-700 dark:text-red-400 uppercase tracking-wider block">
-                ID Tidak Valid / Data Tidak Ditemukan
+                { /^\d+$/.test(id) ? "Pencarian NIK Dinonaktifkan" : "ID Tidak Valid / Data Tidak Ditemukan" }
               </span>
               <span className="text-[11px] text-muted-foreground">
-                Kartu Tanda Peserta ini tidak terdaftar dalam basis data resmi
+                { /^\d+$/.test(id)
+                  ? "Demi perlindungan data pribadi (UU PDP), gunakan QR Code atau ID Registrasi."
+                  : "Kartu Tanda Peserta ini tidak terdaftar dalam basis data resmi" }
               </span>
             </div>
           </div>
@@ -128,16 +210,14 @@ export default async function VerifikasiPesertaPage(props: {
           <div className="p-6 space-y-5 text-center">
             <div className="p-4 bg-muted/40 rounded-2xl border border-border/60 text-xs text-left space-y-2">
               <div className="flex justify-between items-center text-[11px] border-b border-border/40 pb-2">
-                <span className="text-muted-foreground">ID yang Diperiksa:</span>
-                <span className="font-mono font-bold text-foreground break-all">{id}</span>
-              </div>
-              <div className="flex justify-between items-center text-[11px] border-b border-border/40 pb-2">
                 <span className="text-muted-foreground">Waktu Pemeriksaan:</span>
                 <span className="font-semibold text-foreground">{tanggalVerifikasi}, {jamVerifikasi} WIB</span>
               </div>
               <div className="flex justify-between items-center text-[11px]">
                 <span className="text-muted-foreground">Status Verifikasi:</span>
-                <span className="font-bold text-red-600 dark:text-red-400">TIDAK TERDAFTAR</span>
+                <span className="font-bold text-red-600 dark:text-red-400">
+                  { /^\d+$/.test(id) ? "DITOLAK (PRIVASI)" : "TIDAK TERDAFTAR" }
+                </span>
               </div>
             </div>
 
@@ -146,7 +226,9 @@ export default async function VerifikasiPesertaPage(props: {
                 <AlertTriangle className="w-4 h-4 shrink-0 text-red-600" /> Peringatan Keamanan
               </div>
               <p className="text-[11px] text-red-700/90 dark:text-red-400/90 leading-relaxed">
-                Nomor identitas ini tidak tercatat dalam pangkalan data SIMAGANG Pemkab Bekasi. Harap waspada terhadap indikasi pemalsuan tanda pengenal magang atau penyalahgunaan dokumen.
+                { /^\d+$/.test(id)
+                  ? "Verifikasi publik tidak menerima NIK untuk mencegah penebakan atau pengumpulan data pribadi. Silakan pindai QR Code pada kartu resmi peserta atau masukkan ID Registrasi."
+                  : "ID registrasi ini tidak tercatat dalam pangkalan data SIMAGANG Pemkab Bekasi. Harap waspada terhadap indikasi pemalsuan tanda pengenal magang atau penyalahgunaan dokumen." }
               </p>
             </div>
 
@@ -166,7 +248,6 @@ export default async function VerifikasiPesertaPage(props: {
             </div>
           </div>
 
-          {/* Footer */}
           <div className="p-4 bg-muted/40 border-t border-border/60 text-center">
             <p className="text-[10px] text-muted-foreground">
               Pemerintah Kabupaten Bekasi • Portal SIMAGANG Resmi
@@ -180,19 +261,22 @@ export default async function VerifikasiPesertaPage(props: {
   // Tentukan status keikutsertaan
   const acceptedRegistration = student.pendaftaran.find((p) => p.status === "DITERIMA") || null;
   const completedRegistration = student.pendaftaran.find((p) => p.status === "SELESAI") || null;
-  const activeRegistration = acceptedRegistration || (student.statusMagang === "SELESAI_MAGANG" ? completedRegistration : student.pendaftaran[0]) || null;
+  const activeRegistration =
+    acceptedRegistration ||
+    (student.statusMagang === "SELESAI_MAGANG" ? completedRegistration : student.pendaftaran[0]) ||
+    null;
 
-  const dinasName = activeRegistration?.lowongan?.dinas?.namaDinas || student.dinas?.namaDinas || "Pemerintah Kabupaten Bekasi";
+  const dinasName =
+    activeRegistration?.lowongan?.dinas?.namaDinas ||
+    student.dinas?.namaDinas ||
+    "Pemerintah Kabupaten Bekasi";
   const posisi = activeRegistration?.lowongan?.posisi || "Peserta Magang";
 
-  const isAktif = student.statusMagang === "AKTIF_MAGANG" || (!!acceptedRegistration && student.statusMagang !== "SELESAI_MAGANG");
-  const isSelesai = student.statusMagang === "SELESAI_MAGANG" || (!!completedRegistration && !isAktif);
-
-  // Mask NIK demi privasi (misal: 321609******0008)
-  const maskNik = (nik?: string | null) => {
-    if (!nik || nik.length < 8) return nik || "-";
-    return nik.slice(0, 6) + "******" + nik.slice(-4);
-  };
+  const isAktif =
+    student.statusMagang === "AKTIF_MAGANG" ||
+    (!!acceptedRegistration && student.statusMagang !== "SELESAI_MAGANG");
+  const isSelesai =
+    student.statusMagang === "SELESAI_MAGANG" || (!!completedRegistration && !isAktif);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-emerald-950/20 via-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 flex flex-col items-center justify-center p-4 sm:p-6 py-10">
@@ -301,14 +385,13 @@ export default async function VerifikasiPesertaPage(props: {
                 {student.namaLengkap}
               </h1>
               <p className="text-xs text-muted-foreground font-mono mt-0.5">
-                NIK: {maskNik(student.nik)}
+                NIK: {maskNikStrict(student.nik)}
               </p>
             </div>
           </div>
 
           {/* Kotak Informasi Detail */}
           <div className="space-y-3 bg-muted/40 p-4 rounded-2xl border border-border/60 text-xs">
-            {/* Instansi Penempatan */}
             <div className="flex items-start gap-2.5">
               <Building2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
               <div className="min-w-0 flex-1">
@@ -324,7 +407,6 @@ export default async function VerifikasiPesertaPage(props: {
               </div>
             </div>
 
-            {/* Asal Kampus / Sekolah */}
             <div className="flex items-start gap-2.5 pt-2.5 border-t border-border/50">
               <GraduationCap className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
               <div className="min-w-0 flex-1">
@@ -342,7 +424,6 @@ export default async function VerifikasiPesertaPage(props: {
               </div>
             </div>
 
-            {/* Periode Magang */}
             {activeRegistration?.tanggalMulai && activeRegistration?.tanggalSelesai && (
               <div className="flex items-start gap-2.5 pt-2.5 border-t border-border/50">
                 <Calendar className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
@@ -398,12 +479,10 @@ export default async function VerifikasiPesertaPage(props: {
             </div>
           </div>
 
-          {/* Pernyataan Hukum Kedinasan */}
           <p className="text-[10.5px] text-muted-foreground text-center leading-relaxed px-2">
             Data ini diverifikasi secara langsung dari basis data portal <strong>SIMAGANG</strong> Pemerintah Kabupaten Bekasi. Hasil pemindaian ini sah sebagai tanda pengenal resmi peserta magang kedinasan.
           </p>
 
-          {/* Tombol Aksi */}
           <div className="pt-1 flex flex-col sm:flex-row items-center gap-2">
             <Link
               href="/verifikasi"
@@ -420,7 +499,6 @@ export default async function VerifikasiPesertaPage(props: {
           </div>
         </div>
 
-        {/* Footer Kop Bawah */}
         <div className="p-4 bg-muted/40 border-t border-border/60 text-center">
           <p className="text-[10px] text-muted-foreground">
             Pemerintah Kabupaten Bekasi • Portal Resmi SIMAGANG © 2026

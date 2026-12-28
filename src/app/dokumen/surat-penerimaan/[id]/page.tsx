@@ -18,7 +18,15 @@ export default async function SuratPenerimaanPage(props: { params: Promise<{ id:
     prisma.pendaftaran.findUnique({
       where: { id: params.id },
       include: {
-        user: true,
+        user: {
+          select: {
+            id: true,
+            namaLengkap: true,
+            asalKampus: true,
+            jurusan: true,
+            jenjangPendidikan: true,
+          }
+        },
         lowongan: {
           include: {
             dinas: true
@@ -33,9 +41,14 @@ export default async function SuratPenerimaanPage(props: { params: Promise<{ id:
     notFound();
   }
 
-  // Mahasiswa hanya boleh melihat dokumen miliknya sendiri
-  const isAdmin = ["SUPER_ADMIN", "ADMIN_DINAS", "ADMIN_KESBANGPOL"].includes(session.user.role);
-  if (!isAdmin && pendaftaran.userId !== session.user.id) {
+  // Otorisasi ketat: SUPER_ADMIN/ADMIN_KESBANGPOL semua dinas, ADMIN_DINAS hanya dinasnya sendiri, MAHASISWA hanya miliknya sendiri
+  const role = String(session.user.role || "");
+  const isGlobalAdmin = role === "SUPER_ADMIN" || role === "ADMIN_KESBANGPOL";
+  const isOwnDinasAdmin =
+    role === "ADMIN_DINAS" &&
+    Boolean(session.user.dinasId) &&
+    pendaftaran.lowongan.dinasId === session.user.dinasId;
+  if (!isGlobalAdmin && !isOwnDinasAdmin && pendaftaran.userId !== session.user.id) {
     notFound();
   }
 

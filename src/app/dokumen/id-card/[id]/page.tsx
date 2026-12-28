@@ -23,13 +23,32 @@ export default async function IdCardPage(props: {
   const [student, config] = await Promise.all([
     prisma.user.findUnique({
       where: { id: params.id },
-      include: {
-        dinas: true,
+      select: {
+        id: true,
+        role: true,
+        namaLengkap: true,
+        nik: true,
+        fotoProfile: true,
+        asalKampus: true,
+        jurusan: true,
+        jenjangPendidikan: true,
+        noTelp: true,
+        statusMagang: true,
+        dinasId: true,
+        dinas: {
+          select: { namaDinas: true }
+        },
         pendaftaran: {
           where: { status: "DITERIMA" },
-          include: {
+          select: {
+            tanggalMulai: true,
+            tanggalSelesai: true,
             lowongan: {
-              include: { dinas: true }
+              select: {
+                posisi: true,
+                dinasId: true,
+                dinas: { select: { namaDinas: true } }
+              }
             }
           },
           orderBy: { createdAt: "desc" },
@@ -44,13 +63,19 @@ export default async function IdCardPage(props: {
     notFound();
   }
 
-  // Otorisasi
-  const isAdmin = ["SUPER_ADMIN", "ADMIN_DINAS", "ADMIN_KESBANGPOL"].includes(session.user.role);
-  if (!isAdmin && student.id !== session.user.id) {
+  const acceptedRegistration = student.pendaftaran[0] || null;
+
+  // Otorisasi ketat: SUPER_ADMIN/ADMIN_KESBANGPOL semua dinas, ADMIN_DINAS hanya dinasnya sendiri, MAHASISWA hanya miliknya sendiri
+  const role = String(session.user.role || "");
+  const isGlobalAdmin = role === "SUPER_ADMIN" || role === "ADMIN_KESBANGPOL";
+  const isOwnDinasAdmin =
+    role === "ADMIN_DINAS" &&
+    Boolean(session.user.dinasId) &&
+    (acceptedRegistration?.lowongan.dinasId === session.user.dinasId ||
+      student.dinasId === session.user.dinasId);
+  if (!isGlobalAdmin && !isOwnDinasAdmin && student.id !== session.user.id) {
     notFound();
   }
-
-  const acceptedRegistration = student.pendaftaran[0] || null;
   const dinasName = acceptedRegistration?.lowongan.dinas.namaDinas || student.dinas?.namaDinas || "Pemerintah Kabupaten Bekasi";
   const posisi = acceptedRegistration?.lowongan.posisi || null;
 

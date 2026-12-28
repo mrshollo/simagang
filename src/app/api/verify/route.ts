@@ -1,12 +1,27 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function GET(request: Request) {
   const baseUrl = (process.env.NEXTAUTH_URL || "https://simagang.marsx.id").replace(/\/$/, "");
-  const { searchParams } = new URL(request.url);
-  const token = searchParams.get("token");
+  const clientIp = (
+    request.headers.get("x-real-ip") ||
+    request.headers.get("x-forwarded-for")?.split(",")[0] ||
+    "unknown"
+  ).trim();
 
-  if (!token) {
+  const rl = checkRateLimit(`email-verify:${clientIp}`, 15, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Terlalu banyak percobaan verifikasi. Coba lagi dalam ${rl.retryAfterSec} detik.` },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+    );
+  }
+
+  const { searchParams } = new URL(request.url);
+  const token = String(searchParams.get("token") || "").trim();
+
+  if (!token || token.length < 16 || token.length > 200) {
     return NextResponse.redirect(`${baseUrl}/login?error=Token tidak valid`);
   }
 
@@ -20,12 +35,10 @@ export async function GET(request: Request) {
     }
 
     if (verificationToken.expires < new Date()) {
-      // Clean up expired token
       await prisma.verificationToken.delete({ where: { token } });
       return NextResponse.redirect(`${baseUrl}/login?error=Token sudah kadaluarsa`);
     }
 
-    // Update user and clean up token in transaction
     await prisma.$transaction([
       prisma.user.update({
         where: { email: verificationToken.email },

@@ -9,12 +9,18 @@ import { Button } from "@/components/ui/button";
 
 export default function VerifikasiSearchPage() {
   const [identifier, setIdentifier] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
   const router = useRouter();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanId = identifier.trim();
     if (!cleanId) return;
+    if (/^\d+$/.test(cleanId)) {
+      setErrorMsg("Demi keamanan data pribadi (UU PDP), pencarian menggunakan NIK dinonaktifkan. Masukkan ID Registrasi pada kartu atau pindai QR Code.");
+      return;
+    }
+    setErrorMsg("");
     router.push(`/verifikasi/peserta/${encodeURIComponent(cleanId)}`);
   };
 
@@ -52,7 +58,7 @@ export default function VerifikasiSearchPage() {
               Verifikasi Tanda Pengenal Magang
             </h1>
             <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-              Masukkan <strong>Nomor Registrasi ID</strong> atau <strong>NIK</strong> peserta magang untuk memeriksa validitas data langsung dari server pusat SIMAGANG.
+              Masukkan <strong>Nomor Registrasi ID</strong> peserta magang (atau pindai QR Code pada kartu) untuk memeriksa validitas data langsung dari server pusat SIMAGANG.
             </p>
           </div>
 
@@ -62,8 +68,11 @@ export default function VerifikasiSearchPage() {
               <input
                 type="text"
                 value={identifier}
-                onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="Contoh: 321609... atau ID Registrasi"
+                onChange={(e) => {
+                  setIdentifier(e.target.value);
+                  if (errorMsg) setErrorMsg("");
+                }}
+                placeholder="Masukkan ID Registrasi (dari kartu peserta)"
                 required
                 className="w-full h-11 pl-4 pr-10 text-xs rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-foreground placeholder:text-muted-foreground shadow-sm"
               />
@@ -71,6 +80,12 @@ export default function VerifikasiSearchPage() {
                 <Search className="w-4 h-4" />
               </div>
             </div>
+
+            {errorMsg && (
+              <p className="text-[11px] text-red-600 dark:text-red-400 text-left leading-relaxed px-1 font-medium">
+                {errorMsg}
+              </p>
+            )}
 
             <Button
               type="submit"
