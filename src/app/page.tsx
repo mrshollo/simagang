@@ -82,7 +82,7 @@ export default async function Home() {
           </div>
         </Link>
 
-        <nav className="flex items-center gap-2 md:gap-4">
+        <nav aria-label="Navigasi utama" className="flex items-center gap-2 md:gap-4">
           <Link href="/lowongan" className="text-sm font-semibold text-muted-foreground hover:text-emerald-500 transition-colors hidden md:block">
             Lowongan Magang
           </Link>
@@ -93,7 +93,7 @@ export default async function Home() {
             </Button>
           </Link>
           <Link href="/register">
-            <Button className="bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-white rounded-xl px-4 sm:px-5 h-9 sm:h-10 flex items-center gap-1.5 sm:gap-2 transition-all hover:scale-105 shadow-lg shadow-emerald-500/25 text-xs sm:text-sm font-bold border border-emerald-400/30">
+            <Button className="bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-700 hover:to-cyan-700 text-white rounded-xl px-4 sm:px-5 h-9 sm:h-10 flex items-center gap-1.5 sm:gap-2 transition-all hover:scale-105 shadow-lg shadow-emerald-600/25 text-xs sm:text-sm font-bold border border-emerald-500/30">
               Daftar <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 hidden sm:block" />
             </Button>
           </Link>
@@ -136,7 +136,7 @@ export default async function Home() {
 
           <div className="container mx-auto max-w-4xl text-center flex flex-col items-center relative z-10 px-4">
             
-            <Link href="/lowongan" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/20 backdrop-blur-md mb-8 text-xs md:text-sm font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition-all cursor-pointer shadow-[0_0_15px_rgba(16,185,129,0.15)] group">
+            <Link href="/lowongan" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/20 backdrop-blur-md mb-8 text-xs md:text-sm font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 transition-all cursor-pointer shadow-[0_0_15px_rgba(16,185,129,0.15)] group">
               <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-ping"></span>
               <Sparkles className="h-4 w-4 text-amber-500" />
               <span>Portal Resmi Pendaftaran Magang 2026</span>
@@ -159,7 +159,7 @@ export default async function Home() {
 
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto">
               <Link href="/lowongan" className="w-full sm:w-auto">
-                <Button size="lg" className="w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-cyan-600 hover:from-emerald-400 hover:to-cyan-500 text-white font-bold h-14 px-8 rounded-xl shadow-[0_10px_40px_rgba(16,185,129,0.3)] transition-all hover:scale-105 hover:-translate-y-1 group text-base border border-emerald-400/50">
+                <Button size="lg" className="w-full sm:w-auto bg-gradient-to-r from-emerald-600 to-cyan-700 hover:from-emerald-500 hover:to-cyan-600 text-white font-bold h-14 px-8 rounded-xl shadow-[0_10px_40px_rgba(16,185,129,0.3)] transition-all hover:scale-105 hover:-translate-y-1 group text-base border border-emerald-400/50">
                   <Search className="h-5 w-5 mr-2 group-hover:animate-bounce" /> Eksplorasi Lowongan
                 </Button>
               </Link>
@@ -341,7 +341,7 @@ export default async function Home() {
               </div>
               
               <div>
-                 <h4 className="text-white font-bold text-lg mb-6">Navigasi Utama</h4>
+                 <h3 className="text-white font-bold text-lg mb-6">Navigasi Utama</h3>
                  <div className="flex flex-col gap-3 font-medium text-sm">
                    <Link href="/" className="hover:text-emerald-400 transition-colors flex items-center gap-2"><ChevronRight className="h-4 w-4 text-emerald-500" /> Beranda</Link>
                    <Link href="/lowongan" className="hover:text-emerald-400 transition-colors flex items-center gap-2"><ChevronRight className="h-4 w-4 text-emerald-500" /> Lowongan Magang</Link>
@@ -351,7 +351,7 @@ export default async function Home() {
               </div>
 
               <div>
-                 <h4 className="text-white font-bold text-lg mb-6">Pusat Bantuan</h4>
+                 <h3 className="text-white font-bold text-lg mb-6">Pusat Bantuan</h3>
                  <div className="flex flex-col gap-4 font-medium text-sm">
                    <div className="flex items-start gap-3">
                      <MapPin className="h-5 w-5 text-emerald-500 mt-0.5 shrink-0" />
@@ -382,7 +382,7 @@ export default async function Home() {
               </div>
            </div>
            
-           <div className="border-t border-zinc-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left text-sm font-medium text-zinc-500">
+           <div className="border-t border-zinc-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left text-sm font-medium text-zinc-400">
              <p>© 2026 Pemerintah Kabupaten Bekasi. Hak Cipta Dilindungi.</p>
              <p className="flex items-center justify-center md:justify-start gap-1.5">Dibuat dengan <Star className="h-4 w-4 text-amber-500 fill-amber-500 animate-pulse" /> untuk Kemajuan Bekasi</p>
            </div>

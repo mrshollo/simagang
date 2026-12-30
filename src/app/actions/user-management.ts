@@ -103,7 +103,36 @@ export async function updateMahasiswaPhoto(userId: string, fotoProfile: string) 
     return { error: "Akses ditolak. Hanya Admin yang dapat memperbarui foto ini." };
   }
 
+  if (typeof fotoProfile !== "string" || (!fotoProfile.startsWith("https://") && !fotoProfile.startsWith("/"))) {
+    return { error: "URL foto tidak valid." };
+  }
+
   try {
+    if (session.user.role === "ADMIN_DINAS") {
+      if (!session.user.dinasId) {
+        return { error: "Akses ditolak." };
+      }
+      const student = await prisma.user.findUnique({
+        where: { id: userId },
+        select: {
+          role: true,
+          dinasId: true,
+          pendaftaran: {
+            where: { lowongan: { dinasId: session.user.dinasId } },
+            select: { id: true },
+            take: 1,
+          },
+        },
+      });
+      if (
+        !student ||
+        student.role !== "MAHASISWA" ||
+        (student.dinasId !== session.user.dinasId && student.pendaftaran.length === 0)
+      ) {
+        return { error: "Anda tidak memiliki izin untuk mengubah foto peserta dari dinas lain." };
+      }
+    }
+
     await prisma.user.update({
       where: { id: userId },
       data: { fotoProfile },

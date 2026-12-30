@@ -32,9 +32,12 @@ export function ScrollToTop() {
       <Button
         onClick={scrollToTop}
         size="icon"
-        className="h-12 w-12 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/20 transition-transform hover:-translate-y-1"
+        aria-label="Kembali ke atas"
+        title="Kembali ke atas"
+        className="h-12 w-12 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-600/20 transition-transform hover:-translate-y-1"
       >
-        <ArrowUp className="h-6 w-6" />
+        <ArrowUp className="h-6 w-6" aria-hidden="true" />
+        <span className="sr-only">Kembali ke atas</span>
       </Button>
     </div>
   );

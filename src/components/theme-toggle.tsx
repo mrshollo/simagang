@@ -28,9 +28,10 @@ export function ThemeToggle() {
       <Button
         variant="ghost"
         size="icon"
+        aria-label="Ganti tema tampilan"
         className="rounded-full w-9 h-9 border border-border/50 bg-background/50 backdrop-blur-md text-foreground"
       >
-        <span className="sr-only">Toggle theme</span>
+        <span className="sr-only">Ganti tema tampilan</span>
       </Button>
     );
   }
@@ -40,12 +41,14 @@ export function ThemeToggle() {
       variant="ghost"
       size="icon"
       onClick={cycleTheme}
+      aria-label="Ganti tema tampilan"
+      title="Ganti tema tampilan"
       className="rounded-full w-9 h-9 border border-border/50 bg-background/50 backdrop-blur-md text-foreground hover:bg-accent hover:text-accent-foreground relative"
     >
-      <Sun className={`absolute h-[1.2rem] w-[1.2rem] transition-all ${theme === 'light' ? 'rotate-0 scale-100' : 'rotate-90 scale-0 opacity-0'}`} />
-      <Moon className={`absolute h-[1.2rem] w-[1.2rem] transition-all ${theme === 'dark' ? 'rotate-0 scale-100' : 'rotate-90 scale-0 opacity-0'}`} />
-      <Leaf className={`absolute h-[1.2rem] w-[1.2rem] transition-all ${theme === 'emerald' ? 'rotate-0 scale-100' : 'rotate-90 scale-0 opacity-0'}`} />
-      <span className="sr-only">Toggle theme</span>
+      <Sun aria-hidden="true" className={`absolute h-[1.2rem] w-[1.2rem] transition-all ${theme === 'light' ? 'rotate-0 scale-100' : 'rotate-90 scale-0 opacity-0'}`} />
+      <Moon aria-hidden="true" className={`absolute h-[1.2rem] w-[1.2rem] transition-all ${theme === 'dark' ? 'rotate-0 scale-100' : 'rotate-90 scale-0 opacity-0'}`} />
+      <Leaf aria-hidden="true" className={`absolute h-[1.2rem] w-[1.2rem] transition-all ${theme === 'emerald' ? 'rotate-0 scale-100' : 'rotate-90 scale-0 opacity-0'}`} />
+      <span className="sr-only">Ganti tema tampilan</span>
     </Button>
   );
 }

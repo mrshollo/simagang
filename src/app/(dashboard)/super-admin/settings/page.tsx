@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { getSystemConfig } from "@/app/actions/settings";
+import { getAdminSystemConfig } from "@/app/actions/settings";
 import { SettingsClient } from "./settings-client";
 
 export default async function SettingsPage() {
@@ -11,7 +11,7 @@ export default async function SettingsPage() {
     redirect("/login");
   }
 
-  const initialConfig = await getSystemConfig();
+  const initialConfig = await getAdminSystemConfig();
 
   return (
     <div className="w-full pb-10">

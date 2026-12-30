@@ -53,7 +53,8 @@ export function SettingsClient({ initialConfig }: { initialConfig: any }) {
   const [smtpHost, setSmtpHost] = useState(initialConfig.smtpHost || "");
   const [smtpPort, setSmtpPort] = useState(initialConfig.smtpPort?.toString() || "");
   const [smtpUser, setSmtpUser] = useState(initialConfig.smtpUser || "");
-  const [smtpPass, setSmtpPass] = useState(initialConfig.smtpPass || "");
+  const [smtpPass, setSmtpPass] = useState("");
+  const hasSmtpPass = Boolean(initialConfig.hasSmtpPass);
 
   // Email Template Messages
   const [mailAcceptedMessage, setMailAcceptedMessage] = useState(
@@ -741,10 +742,14 @@ export function SettingsClient({ initialConfig }: { initialConfig: any }) {
                     type="password"
                     value={smtpPass}
                     onChange={e => setSmtpPass(e.target.value)}
-                    placeholder="••••••••••••" 
+                    placeholder={hasSmtpPass ? "•••••••• (tersimpan — kosongkan jika tidak diubah)" : "••••••••••••"} 
                     className="bg-background/50 font-mono tracking-widest"
                   />
-                  <p className="text-xs text-muted-foreground">Gunakan App Password dari Google Account.</p>
+                  <p className="text-xs text-muted-foreground">
+                    {hasSmtpPass
+                      ? "Password SMTP terenkripsi & tersimpan aman. Kosongkan jika tidak ingin mengganti."
+                      : "Gunakan App Password dari Google Account."}
+                  </p>
                 </div>
               </CardContent>
             </Card>

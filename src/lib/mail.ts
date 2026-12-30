@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import prisma from "@/lib/prisma";
+import { decryptSecret } from "@/lib/crypto";
 
 /** Escape HTML special chars untuk mencegah XSS di template email */
 function escapeHtml(text: string): string {
@@ -21,8 +22,9 @@ async function getMailerConfig() {
   
   const smtpHost = config?.smtpHost || process.env.SMTP_HOST || "smtp.gmail.com";
   const smtpPort = config?.smtpPort || parseInt(process.env.SMTP_PORT || "465");
-  const smtpUser = config?.smtpUser || process.env.SMTP_USER;
-  const smtpPass = config?.smtpPass || process.env.SMTP_PASS;
+  const smtpUser = String(config?.smtpUser || process.env.SMTP_USER || "").replace(/[\r\n"]/g, "").trim();
+  const rawPass = config?.smtpPass ? decryptSecret(config.smtpPass) : process.env.SMTP_PASS;
+  const smtpPass = rawPass || "";
 
   const transporter = nodemailer.createTransport({
     host: smtpHost,
@@ -34,8 +36,9 @@ async function getMailerConfig() {
     },
   });
 
-  const senderName = config?.smtpSenderName || "SIMAGANG BKD";
-  const appLogo = config?.appLogo || null;
+  const senderName = String(config?.smtpSenderName || "SIMAGANG BKD").replace(/[\r\n"]/g, "").trim() || "SIMAGANG BKD";
+  const rawLogo = config?.appLogo || null;
+  const appLogo = rawLogo && (/^https?:\/\//i.test(rawLogo) || rawLogo.startsWith("/")) ? rawLogo : null;
   const baseUrl = (process.env.NEXTAUTH_URL || "https://simagang.marsx.id").replace(/\/$/, "");
 
   return { transporter, senderName, smtpUser, appLogo, baseUrl, config: config as any };

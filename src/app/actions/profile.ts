@@ -6,6 +6,14 @@ import { authOptions } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
 
+/** Hapus field sensitif (password hash) sebelum disimpan ke ProfileUpdateLog */
+function sanitizeUserForLog<T extends Record<string, unknown>>(user: T | null): Record<string, unknown> {
+  if (!user) return {};
+  const copy = { ...user };
+  delete copy.password;
+  return copy;
+}
+
 export async function updateProfile(formData: FormData) {
   const session = await getServerSession(authOptions);
 
@@ -96,7 +104,7 @@ export async function updateProfile(formData: FormData) {
         ...dataBaru,
         profileLogs: {
           create: {
-            dataSebelumnya: JSON.stringify(currentUser),
+            dataSebelumnya: JSON.stringify(sanitizeUserForLog(currentUser)),
             dataBaru: JSON.stringify(dataBaru),
           }
         }
@@ -137,11 +145,24 @@ async function pruneProfileLogs(userId: string, maxLogs = 5) {
   }
 }
 
+const ALLOWED_FILE_FIELDS = new Set<
+  "fileCv" | "fileSuratKampus" | "fileKtp" | "fileKtm" | "fotoProfile"
+>(["fileCv", "fileSuratKampus", "fileKtp", "fileKtm", "fotoProfile"]);
+
 export async function updateFileDirectly(fieldName: "fileCv" | "fileSuratKampus" | "fileKtp" | "fileKtm" | "fotoProfile", fileUrl: string) {
   const session = await getServerSession(authOptions);
 
   if (!session || !session.user || !session.user.id) {
     return { error: "Anda belum login." };
+  }
+
+  // Runtime allowlist prevents mass-assignment to sensitive fields like `role`
+  if (!ALLOWED_FILE_FIELDS.has(fieldName)) {
+    return { error: "Field tidak valid." };
+  }
+
+  if (typeof fileUrl !== "string" || (!fileUrl.startsWith("https://") && !fileUrl.startsWith("/"))) {
+    return { error: "URL file tidak valid." };
   }
 
   try {
@@ -178,7 +199,7 @@ export async function updateFileDirectly(fieldName: "fileCv" | "fileSuratKampus"
         [fieldName]: fileUrl,
         profileLogs: {
           create: {
-            dataSebelumnya: JSON.stringify(currentUser),
+            dataSebelumnya: JSON.stringify(sanitizeUserForLog(currentUser)),
             dataBaru: JSON.stringify(dataBaru),
           }
         }
@@ -233,7 +254,7 @@ export async function revertProfile(logId: string) {
         ...validData,
         profileLogs: {
           create: {
-            dataSebelumnya: JSON.stringify(currentUser),
+            dataSebelumnya: JSON.stringify(sanitizeUserForLog(currentUser)),
             dataBaru: JSON.stringify({ ...validData, revertedFrom: logId, action: "REVERT" }),
           }
         }

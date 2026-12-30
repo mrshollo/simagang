@@ -3,11 +3,28 @@
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "crypto";
+import { headers } from "next/headers";
 import { sendVerificationEmail, sendPasswordResetEmail } from "@/lib/mail";
+import { checkRateLimit } from "@/lib/rate-limit";
+
+async function getClientIp(): Promise<string> {
+  const hdrs = await headers();
+  return (
+    hdrs.get("x-real-ip") ||
+    hdrs.get("x-forwarded-for")?.split(",")[0] ||
+    "unknown"
+  ).trim();
+}
 
 import { getSystemConfig } from "@/app/actions/settings";
 
 export async function registerMahasiswa(formData: FormData) {
+  const ip = await getClientIp();
+  const rl = checkRateLimit(`register:${ip}`, 5, 10 * 60_000);
+  if (!rl.allowed) {
+    return { error: `Terlalu banyak percobaan pendaftaran. Coba lagi dalam ${rl.retryAfterSec} detik.` };
+  }
+
   const config = await getSystemConfig();
   if (!config.isRegistrationOpen) {
     return { error: "Pendaftaran saat ini sedang ditutup." };
@@ -70,13 +87,19 @@ export async function registerMahasiswa(formData: FormData) {
 export async function resendVerificationEmailAction(email: string) {
   if (!email) return { error: "Email diperlukan." };
 
+  const ip = await getClientIp();
+  const cleanEmail = email.trim().toLowerCase();
+  if (
+    !checkRateLimit(`resend-ip:${ip}`, 5, 10 * 60_000).allowed ||
+    !checkRateLimit(`resend-mail:${cleanEmail}`, 3, 10 * 60_000).allowed
+  ) {
+    return { error: "Terlalu banyak permintaan kirim ulang email. Tunggu beberapa menit." };
+  }
+
   try {
-    const user = await prisma.user.findUnique({ where: { email } });
-    if (!user) {
-      return { error: "Akun tidak ditemukan." };
-    }
-    if (user.isVerified) {
-      return { error: "Akun ini sudah diverifikasi." };
+    const user = await prisma.user.findUnique({ where: { email: cleanEmail } });
+    if (!user || user.isVerified) {
+      return { success: true };
     }
 
     const verificationToken = randomBytes(32).toString("hex");
@@ -113,15 +136,23 @@ export async function requestPasswordResetAction(email: string) {
     return { error: "Alamat email wajib diisi." };
   }
 
+  const ip = await getClientIp();
   const cleanEmail = email.trim().toLowerCase();
+  if (
+    !checkRateLimit(`reset-req-ip:${ip}`, 5, 10 * 60_000).allowed ||
+    !checkRateLimit(`reset-req-mail:${cleanEmail}`, 3, 10 * 60_000).allowed
+  ) {
+    return { error: "Terlalu banyak permintaan reset kata sandi. Tunggu beberapa menit." };
+  }
 
   try {
     const user = await prisma.user.findUnique({
       where: { email: cleanEmail },
     });
 
+    // Respons generik agar tidak membocorkan apakah email terdaftar (anti user enumeration)
     if (!user) {
-      return { error: "Email tidak terdaftar di sistem SIMAGANG." };
+      return { success: true };
     }
 
     const resetToken = randomBytes(32).toString("hex");
@@ -164,8 +195,8 @@ export async function resetPasswordAction(data: {
     return { error: "Token reset kata sandi tidak ditemukan atau tidak valid." };
   }
 
-  if (!newPassword || newPassword.length < 6) {
-    return { error: "Kata sandi minimal harus 6 karakter." };
+  if (!newPassword || newPassword.length < 8) {
+    return { error: "Kata sandi minimal harus 8 karakter." };
   }
 
   if (newPassword !== confirmPassword) {

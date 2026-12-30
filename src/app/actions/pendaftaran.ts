@@ -223,6 +223,14 @@ export async function selesaiMagangAction(pendaftaranId: string) {
 
     if (!pendaftaran) return { error: "Pendaftaran tidak ditemukan" };
 
+    // ADMIN_DINAS hanya boleh menyelesaikan pendaftaran di dinasnya sendiri
+    if (
+      session.user.role === "ADMIN_DINAS" &&
+      (!session.user.dinasId || pendaftaran.lowongan.dinasId !== session.user.dinasId)
+    ) {
+      return { error: "Anda tidak memiliki izin untuk mengubah pendaftaran dari dinas lain." };
+    }
+
     await prisma.$transaction([
       prisma.pendaftaran.update({
         where: { id: pendaftaranId },
