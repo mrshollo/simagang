@@ -54,6 +54,7 @@ export function ClientSearch({ initialQuery }: { initialQuery: string }) {
       <input 
         value={query} 
         onChange={(e) => setQuery(e.target.value)}
+        aria-label="Cari posisi, dinas, atau ID pendaftaran"
         placeholder="Cari posisi, dinas, atau ID..." 
         maxLength={50}
         className="flex-1 w-full h-full p-0 m-0 bg-transparent border-none outline-none text-sm text-foreground placeholder:text-muted-foreground min-w-0"
@@ -67,9 +68,10 @@ export function ClientSearch({ initialQuery }: { initialQuery: string }) {
             size="icon" 
             className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
             onClick={() => setQuery("")}
+            aria-label="Reset pencarian"
             title="Reset"
           >
-            <XCircle className="h-4 w-4" />
+            <XCircle className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
       ) : (

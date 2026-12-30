@@ -50,7 +50,7 @@ export function CancelButton({ pendaftaranId }: { pendaftaranId: string }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger 
-        render={<Button variant="ghost" size="sm" className="text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 gap-1.5 h-7 px-2 text-xs" />}
+        render={<Button variant="ghost" size="sm" className="text-red-700 hover:text-red-800 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 gap-1.5 h-7 px-2 text-xs" />}
       >
         <Trash2 className="w-3.5 h-3.5" /> Batal
       </DialogTrigger>

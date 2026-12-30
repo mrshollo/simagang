@@ -21,7 +21,7 @@ export function PendaftaranDetailModal({ p }: { p: any }) {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger 
-        render={<Button variant="outline" className="w-full mt-4 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 hover:text-emerald-700 border-emerald-200" />}
+        render={<Button variant="outline" className="w-full mt-4 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 hover:text-emerald-800 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800" />}
       >
         Lihat Detail Status & Catatan
       </DialogTrigger>
@@ -58,8 +58,8 @@ export function PendaftaranDetailModal({ p }: { p: any }) {
                       <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </div>
                     <span className={`absolute -bottom-6 text-[10px] sm:text-[11px] font-bold whitespace-nowrap transition-colors duration-500 ${
-                      isRejected ? "text-red-500" :
-                      isCompleted ? "text-foreground" : "text-muted-foreground/50"
+                      isRejected ? "text-red-700 dark:text-red-400" :
+                      isCompleted ? "text-foreground" : "text-muted-foreground"
                     }`}>
                       {step.label}
                     </span>
@@ -76,7 +76,7 @@ export function PendaftaranDetailModal({ p }: { p: any }) {
                 <div className="p-1.5 rounded-md bg-emerald-500/10 text-emerald-500">
                   <MessageSquareQuote className="w-3.5 h-3.5" />
                 </div>
-                <h4 className="text-[13px] font-bold text-foreground">Catatan Instansi</h4>
+                <h3 className="text-[13px] font-bold text-foreground">Catatan Instansi</h3>
               </div>
               {p.catatanDinas ? (
                 <div className="relative">
@@ -86,8 +86,8 @@ export function PendaftaranDetailModal({ p }: { p: any }) {
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center py-3 text-center">
-                  <Clock className="w-6 h-6 text-muted-foreground/20 mb-1.5" />
-                  <p className="text-[11px] text-muted-foreground/60 italic font-medium">
+                  <Clock className="w-6 h-6 text-muted-foreground/40 mb-1.5" aria-hidden="true" />
+                  <p className="text-[11px] text-muted-foreground italic font-medium">
                     Belum ada catatan atau tanggapan dari pihak instansi.
                   </p>
                 </div>
@@ -102,7 +102,7 @@ export function PendaftaranDetailModal({ p }: { p: any }) {
                 <div className="p-1.5 rounded-md bg-indigo-500/10 text-indigo-500">
                   <FileText className="w-3.5 h-3.5" />
                 </div>
-                <h4 className="text-[13px] font-bold text-foreground">Perizinan Kesbangpol</h4>
+                <h3 className="text-[13px] font-bold text-foreground">Perizinan Kesbangpol</h3>
               </div>
               
               <div className="mb-3 bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 p-2.5 rounded-lg flex items-start gap-2">
@@ -117,10 +117,10 @@ export function PendaftaranDetailModal({ p }: { p: any }) {
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-semibold text-muted-foreground">Status</span>
                     <span className={`text-xs font-bold px-2 py-0.5 rounded border ${
-                      p.perizinanKesbangpol.status === "PENDING" ? "bg-amber-500/10 text-amber-600 border-amber-500/20" :
-                      p.perizinanKesbangpol.status === "REVIEW" ? "bg-blue-500/10 text-blue-600 border-blue-500/20" :
-                      p.perizinanKesbangpol.status === "DISETUJUI" ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" :
-                      "bg-red-500/10 text-red-600 border-red-500/20"
+                      p.perizinanKesbangpol.status === "PENDING" ? "bg-amber-500/10 text-amber-800 dark:text-amber-400 border-amber-500/20" :
+                      p.perizinanKesbangpol.status === "REVIEW" ? "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20" :
+                      p.perizinanKesbangpol.status === "DISETUJUI" ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20" :
+                      "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20"
                     }`}>
                       {p.perizinanKesbangpol.status}
                     </span>

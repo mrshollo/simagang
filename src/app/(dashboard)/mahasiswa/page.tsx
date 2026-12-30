@@ -41,7 +41,7 @@ export default async function MahasiswaDashboard() {
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-tight">
               Selamat Datang, <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-200 to-teal-200">{firstName}!</span> 👋
             </h1>
-            <p className="text-emerald-100/80 text-sm md:text-base max-w-xl leading-relaxed mx-auto lg:mx-0">
+            <p className="text-emerald-50 text-sm md:text-base max-w-xl leading-relaxed mx-auto lg:mx-0">
               Pantau status seleksi berkas magang Anda secara realtime dan temukan peluang emas untuk mengembangkan karirmu di Instansi Pemerintahan.
             </p>
             <div className="pt-2 flex flex-wrap gap-3 justify-center lg:justify-start">
@@ -96,7 +96,7 @@ export default async function MahasiswaDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-4xl font-black text-foreground tracking-tight">{pendingCount}</div>
-            <p className="text-sm text-amber-600 dark:text-amber-400 mt-2 font-medium flex items-center gap-1.5">
+            <p className="text-sm text-amber-700 dark:text-amber-400 mt-2 font-medium flex items-center gap-1.5">
               <Activity className="w-4 h-4" /> Sedang Ditinjau Instansi
             </p>
           </CardContent>
@@ -111,8 +111,8 @@ export default async function MahasiswaDashboard() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">{diterimaCount}</div>
-            <p className="text-sm text-emerald-600 dark:text-emerald-400 mt-2 font-medium flex items-center gap-1.5">
+            <div className="text-4xl font-black text-emerald-700 dark:text-emerald-400 tracking-tight">{diterimaCount}</div>
+            <p className="text-sm text-emerald-700 dark:text-emerald-400 mt-2 font-medium flex items-center gap-1.5">
               <Sparkles className="w-4 h-4" /> Lamaran Disetujui
             </p>
           </CardContent>
@@ -156,16 +156,16 @@ export default async function MahasiswaDashboard() {
                 
                 <div className="relative z-10">
                   <div className="flex items-start justify-between gap-3 mb-4">
-                    <h4 className="text-lg font-bold text-foreground leading-tight line-clamp-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                    <h3 className="text-lg font-bold text-foreground leading-tight line-clamp-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                       {p.lowongan.posisi}
-                    </h4>
+                    </h3>
                     <span className={`shrink-0 border font-bold uppercase tracking-widest text-[10px] rounded-full px-2.5 py-1 ${
-                      p.status === 'PENDING' ? 'bg-amber-500/10 text-amber-600 border-amber-500/20' :
-                      p.status === 'REVIEW' ? 'bg-blue-500/10 text-blue-600 border-blue-500/20' :
-                      p.user.statusMagang === 'SELESAI_MAGANG' ? 'bg-purple-500/10 text-purple-600 border-purple-500/20' :
-                      p.status === 'DITERIMA' ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20' :
-                      p.status === 'DIBATALKAN' || p.status === 'DIPINDAHKAN' ? 'bg-gray-500/10 text-gray-600 border-gray-500/20' :
-                      'bg-red-500/10 text-red-600 border-red-500/20'
+                      p.status === 'PENDING' ? 'bg-amber-500/10 text-amber-800 dark:text-amber-400 border-amber-500/20' :
+                      p.status === 'REVIEW' ? 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20' :
+                      p.user.statusMagang === 'SELESAI_MAGANG' ? 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20' :
+                      p.status === 'DITERIMA' ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20' :
+                      p.status === 'DIBATALKAN' || p.status === 'DIPINDAHKAN' ? 'bg-gray-500/10 text-gray-700 dark:text-gray-300 border-gray-500/20' :
+                      'bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20'
                     }`}>
                       {p.user.statusMagang === 'SELESAI_MAGANG' ? 'SELESAI' : p.status}
                     </span>
@@ -183,8 +183,8 @@ export default async function MahasiswaDashboard() {
                     <Clock className="w-3.5 h-3.5 text-emerald-500" /> 
                     <span>Dikirim: {new Date(p.createdAt).toLocaleDateString("id-ID", { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                   </div>
-                  <Link href="/mahasiswa/pendaftaran" className="opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all text-emerald-600 dark:text-emerald-400">
-                    <ChevronRight className="w-4 h-4" />
+                  <Link href="/mahasiswa/pendaftaran" aria-label={`Lihat detail lamaran ${p.lowongan.posisi}`} className="opacity-0 group-hover:opacity-100 focus:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all text-emerald-700 dark:text-emerald-400">
+                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
                 </div>
               </div>

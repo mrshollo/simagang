@@ -71,7 +71,7 @@ export default async function AdminDinasDashboard() {
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-tight">
               Dashboard <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-200 to-indigo-200">{dinas?.namaDinas || "Admin Dinas"}</span> 🏢
             </h1>
-            <p className="text-indigo-100/80 text-sm md:text-base max-w-2xl leading-relaxed mx-auto lg:mx-0">
+            <p className="text-indigo-50 text-sm md:text-base max-w-2xl leading-relaxed mx-auto lg:mx-0">
               Kelola posisi lowongan magang, seleksi berkas pendaftar, dan pantau aktivitas peserta magang secara real-time di instansi Anda.
             </p>
             <div className="pt-2 flex flex-wrap gap-3 justify-center lg:justify-start">
@@ -114,10 +114,10 @@ export default async function AdminDinasDashboard() {
             <p className="text-sm text-muted-foreground">Pantau status pengajuan izin magang secara real-time.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <StatCard title="Menunggu Review" value={totalPending + totalReview} icon={Clock} color="text-amber-500" bgColor="bg-amber-500/10" />
-            <StatCard title="Disetujui" value={totalDisetujui} icon={CheckCircle2} color="text-emerald-500" bgColor="bg-emerald-500/10" />
-            <StatCard title="Ditolak" value={totalDitolak} icon={XCircle} color="text-red-500" bgColor="bg-red-500/10" />
-            <StatCard title="Total Pengajuan" value={totalPending + totalReview + totalDisetujui + totalDitolak} icon={FileText} color="text-indigo-500" bgColor="bg-indigo-500/10" />
+            <StatCard title="Menunggu Review" value={totalPending + totalReview} icon={Clock} color="text-amber-700 dark:text-amber-400" bgColor="bg-amber-500/10" />
+            <StatCard title="Disetujui" value={totalDisetujui} icon={CheckCircle2} color="text-emerald-700 dark:text-emerald-400" bgColor="bg-emerald-500/10" />
+            <StatCard title="Ditolak" value={totalDitolak} icon={XCircle} color="text-red-700 dark:text-red-400" bgColor="bg-red-500/10" />
+            <StatCard title="Total Pengajuan" value={totalPending + totalReview + totalDisetujui + totalDitolak} icon={FileText} color="text-indigo-700 dark:text-indigo-400" bgColor="bg-indigo-500/10" />
           </div>
         </div>
       )}
@@ -152,7 +152,7 @@ export default async function AdminDinasDashboard() {
             </CardHeader>
             <CardContent>
               <div className="text-4xl font-black text-foreground tracking-tight">{pendaftarCount}</div>
-              <p className="text-sm text-teal-600 dark:text-teal-400 mt-2 font-medium flex items-center gap-1.5">
+              <p className="text-sm text-teal-700 dark:text-teal-400 mt-2 font-medium flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4" /> Mahasiswa Mendaftar
               </p>
             </CardContent>
@@ -170,7 +170,7 @@ export default async function AdminDinasDashboard() {
             </CardHeader>
             <CardContent>
               <div className="text-4xl font-black text-foreground tracking-tight">{pesertaAktifCount}</div>
-              <p className="text-sm text-emerald-600 dark:text-emerald-400 mt-2 font-medium flex items-center gap-1.5">
+              <p className="text-sm text-emerald-700 dark:text-emerald-400 mt-2 font-medium flex items-center gap-1.5">
                 <UserCheck className="w-4 h-4" /> Sedang Aktif Bertugas
               </p>
             </CardContent>
@@ -211,15 +211,15 @@ export default async function AdminDinasDashboard() {
                 
                 <div className="relative z-10 flex flex-col h-full">
                   <div className="flex items-start justify-between gap-3 mb-4">
-                    <h4 className="text-lg font-bold text-foreground leading-tight line-clamp-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                    <h3 className="text-lg font-bold text-foreground leading-tight line-clamp-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                       {p.user.namaLengkap}
-                    </h4>
+                    </h3>
                     <span className={`shrink-0 border font-bold uppercase tracking-widest text-[10px] rounded-full px-2.5 py-1 ${
-                      p.status === 'PENDING' ? 'bg-amber-500/10 text-amber-600 border-amber-500/20' :
-                      p.status === 'REVIEW' ? 'bg-blue-500/10 text-blue-600 border-blue-500/20' :
-                      p.user.statusMagang === 'SELESAI_MAGANG' ? 'bg-purple-500/10 text-purple-600 border-purple-500/20' :
-                      p.status === 'DITERIMA' ? 'bg-teal-500/10 text-teal-600 border-teal-500/20' :
-                      'bg-red-500/10 text-red-600 border-red-500/20'
+                      p.status === 'PENDING' ? 'bg-amber-500/10 text-amber-800 dark:text-amber-400 border-amber-500/20' :
+                      p.status === 'REVIEW' ? 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20' :
+                      p.user.statusMagang === 'SELESAI_MAGANG' ? 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20' :
+                      p.status === 'DITERIMA' ? 'bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/20' :
+                      'bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20'
                     }`}>
                       {p.user.statusMagang === 'SELESAI_MAGANG' ? 'SELESAI' : p.status}
                     </span>
@@ -238,8 +238,8 @@ export default async function AdminDinasDashboard() {
                     <Clock className="w-3.5 h-3.5 text-indigo-500" /> 
                     <span>Masuk: {new Date(p.createdAt).toLocaleDateString("id-ID", { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                   </div>
-                  <Link href="/admin-dinas/pendaftaran" className="opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all text-indigo-600 dark:text-indigo-400 p-1 bg-indigo-50 dark:bg-indigo-950/30 rounded-full">
-                    <ChevronRight className="w-4 h-4" />
+                  <Link href="/admin-dinas/pendaftaran" aria-label={`Lihat pendaftaran ${p.user.namaLengkap}`} className="opacity-0 group-hover:opacity-100 focus:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all text-indigo-700 dark:text-indigo-400 p-1 bg-indigo-50 dark:bg-indigo-950/30 rounded-full">
+                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
                 </div>
               </div>

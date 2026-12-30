@@ -20,10 +20,10 @@ export default function Sidebar({ role, isMobile, onClose, appLogo, appName, app
   const pathname = usePathname();
 
   let links = [];
-  let roleBadge = { label: "Siswa / Mahasiswa", icon: GraduationCap, color: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" };
+  let roleBadge = { label: "Siswa / Mahasiswa", icon: GraduationCap, color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20" };
 
   if (role === "SUPER_ADMIN") {
-    roleBadge = { label: "Super Admin", icon: ShieldCheck, color: "bg-amber-500/10 text-amber-400 border-amber-500/20" };
+    roleBadge = { label: "Super Admin", icon: ShieldCheck, color: "bg-amber-500/10 text-amber-800 dark:text-amber-400 border-amber-500/20" };
     links = [
       { name: "Overview", href: "/super-admin", icon: LayoutDashboard },
       { name: "Kelola Admin", href: "/super-admin/users/admin", icon: Users },
@@ -36,7 +36,7 @@ export default function Sidebar({ role, isMobile, onClose, appLogo, appName, app
       { name: "Pengaturan Sistem", href: "/super-admin/settings", icon: Settings },
     ];
   } else if (role === "ADMIN_DINAS") {
-    roleBadge = { label: "Admin Dinas", icon: UserCheck, color: "bg-blue-500/10 text-blue-400 border-blue-500/20" };
+    roleBadge = { label: "Admin Dinas", icon: UserCheck, color: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20" };
     links = [
       { name: "Overview", href: "/admin-dinas", icon: LayoutDashboard },
       { name: "Lowongan Magang", href: "/admin-dinas/lowongan", icon: Briefcase },
@@ -48,7 +48,7 @@ export default function Sidebar({ role, isMobile, onClose, appLogo, appName, app
       { name: "Pengaturan Surat", href: "/admin-dinas/pengaturan", icon: Settings },
     ];
   } else if (role === "ADMIN_KESBANGPOL") {
-    roleBadge = { label: "Admin Kesbangpol", icon: ShieldCheck, color: "bg-indigo-500/10 text-indigo-400 border-indigo-500/20" };
+    roleBadge = { label: "Admin Kesbangpol", icon: ShieldCheck, color: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20" };
     links = [
       { name: "Overview Instansi", href: "/admin-dinas", icon: LayoutDashboard },
       { name: "Verifikasi Izin", href: "/admin-kesbangpol/perizinan", icon: ShieldCheck },
@@ -82,21 +82,21 @@ export default function Sidebar({ role, isMobile, onClose, appLogo, appName, app
         <div className="flex items-center gap-3">
           {appLogo ? (
             <div className="h-10 w-10 flex items-center justify-center shrink-0">
-              <img src={appLogo} alt="Logo" className="max-h-full max-w-full object-contain drop-shadow-md" />
+              <img src={appLogo} alt={appName || "Logo SIMAGANG"} width={40} height={40} className="max-h-full max-w-full object-contain drop-shadow-md" />
             </div>
           ) : (
             <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 border border-emerald-400/30">
-              <Building2 className="h-5 w-5 text-white" />
+              <Building2 className="h-5 w-5 text-white" aria-hidden="true" />
             </div>
           )}
           <div className="flex flex-col">
             <span className="font-extrabold text-foreground text-lg tracking-tight leading-tight">{appName || "SIMAGANG"}</span>
-            <span className="text-[9px] text-emerald-500 font-bold uppercase tracking-widest">{appSubTitle || "Kab. Bekasi"}</span>
+            <span className="text-[9px] text-emerald-700 dark:text-emerald-400 font-bold uppercase tracking-widest">{appSubTitle || "Kab. Bekasi"}</span>
           </div>
         </div>
         {isMobile && onClose && (
-          <Button variant="ghost" size="icon" onClick={onClose} className="h-8 w-8 text-muted-foreground">
-            <X className="h-4 w-4" />
+          <Button variant="ghost" size="icon" aria-label="Tutup menu navigasi" onClick={onClose} className="h-8 w-8 text-muted-foreground">
+            <X className="h-4 w-4" aria-hidden="true" />
           </Button>
         )}
       </div>
@@ -110,7 +110,7 @@ export default function Sidebar({ role, isMobile, onClose, appLogo, appName, app
       </div>
 
       {/* Navigation Items */}
-      <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+      <nav aria-label="Navigasi dashboard" className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
         <div className="px-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">Menu Utama</div>
         {links.map((link) => {
           const Icon = link.icon;
@@ -120,18 +120,19 @@ export default function Sidebar({ role, isMobile, onClose, appLogo, appName, app
               key={link.href}
               href={link.href}
               onClick={() => { if (isMobile && onClose) onClose(); }}
+              aria-current={isActive ? "page" : undefined}
               className={cn(
                 "flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all group",
                 isActive
-                  ? "bg-gradient-to-r from-emerald-500/20 to-teal-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shadow-sm"
+                  ? "bg-gradient-to-r from-emerald-500/20 to-teal-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 shadow-sm"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               )}
             >
               <div className="flex items-center gap-3">
-                <Icon className={cn("h-4 w-4 transition-colors", isActive ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground group-hover:text-foreground")} />
+                <Icon className={cn("h-4 w-4 transition-colors", isActive ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground group-hover:text-foreground")} aria-hidden="true" />
                 <span>{link.name}</span>
               </div>
-              {isActive && <ChevronRight className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />}
+              {isActive && <ChevronRight className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />}
             </Link>
           );
         })}

@@ -67,21 +67,21 @@ export default function Header({ user: initialUser, appLogo }: HeaderProps) {
       <header className="h-20 flex items-center justify-between border-b border-border bg-card px-4 md:px-6 text-foreground z-10">
         <div className="flex items-center gap-3">
           <div className="md:hidden shrink-0">
-            <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(true)}>
-              <Menu className="h-5 w-5" />
+            <Button variant="ghost" size="icon" aria-label="Buka menu navigasi" onClick={() => setMobileMenuOpen(true)}>
+              <Menu className="h-5 w-5" aria-hidden="true" />
             </Button>
           </div>
           <div className="h-10 w-10 rounded-full bg-muted border border-border max-md:hidden flex items-center justify-center text-muted-foreground font-bold shrink-0 overflow-hidden relative">
             {user.image ? (
-              <Image src={user.image} alt="Avatar" fill className="object-cover" />
+              <Image src={user.image} alt="Foto profil pengguna" fill sizes="40px" className="object-cover" />
             ) : (
-              <User className="h-5 w-5 text-emerald-500" />
+              <User className="h-5 w-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
             )}
           </div>
           <div className="max-md:hidden md:block truncate max-w-[150px] lg:max-w-[200px]">
-            <h2 className="text-sm font-semibold text-foreground leading-tight truncate">
+            <p className="text-sm font-semibold text-foreground leading-tight truncate">
               {user.name || "Pengguna Portal"}
-            </h2>
+            </p>
             <p className="text-xs text-muted-foreground truncate">{user.email}</p>
           </div>
         </div>
@@ -90,10 +90,13 @@ export default function Header({ user: initialUser, appLogo }: HeaderProps) {
           <ThemeToggle />
           
           <DropdownMenu>
-            <DropdownMenuTrigger className="inline-flex items-center justify-center shrink-0 h-9 w-9 text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl relative outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors">
-              <Bell className="h-4 w-4" />
+            <DropdownMenuTrigger
+              aria-label={unreadCount > 0 ? `Notifikasi (${unreadCount} belum dibaca)` : "Notifikasi"}
+              className="inline-flex items-center justify-center shrink-0 h-9 w-9 text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl relative outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
+            >
+              <Bell className="h-4 w-4" aria-hidden="true" />
               {unreadCount > 0 && (
-                <span className="absolute top-2 right-2 h-2.5 w-2.5 flex items-center justify-center rounded-full bg-red-500 text-[10px] text-white font-bold animate-pulse">
+                <span className="absolute top-2 right-2 h-2.5 w-2.5 flex items-center justify-center rounded-full bg-red-500 text-[10px] text-white font-bold animate-pulse" aria-hidden="true">
                 </span>
               )}
             </DropdownMenuTrigger>
@@ -118,8 +121,8 @@ export default function Header({ user: initialUser, appLogo }: HeaderProps) {
                         <div className={`mt-0.5 w-2 h-2 rounded-full shrink-0 ${!n.isRead ? 'bg-emerald-500' : 'bg-transparent'}`}></div>
                         <div className="flex-1 space-y-1">
                           <p className={`text-[13px] ${!n.isRead ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground'}`}>{n.title}</p>
-                          <p className="text-[11px] text-muted-foreground/80 line-clamp-2 leading-relaxed">{n.message}</p>
-                          <p className="text-[10px] text-muted-foreground/50 pt-1">
+                          <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed">{n.message}</p>
+                          <p className="text-[10px] text-muted-foreground pt-1">
                             {new Date(n.createdAt).toLocaleDateString("id-ID", { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                           </p>
                         </div>
@@ -148,9 +151,10 @@ export default function Header({ user: initialUser, appLogo }: HeaderProps) {
               }
               signOut({ callbackUrl: "/" });
             }}
-            className="border-border bg-card hover:bg-red-500/10 hover:border-red-500/30 text-muted-foreground hover:text-red-500 rounded-xl gap-2 text-xs font-medium px-2 md:px-3"
+            className="border-border bg-card hover:bg-red-500/10 hover:border-red-500/30 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 rounded-xl gap-2 text-xs font-medium px-2 md:px-3"
+            aria-label="Keluar dari akun"
           >
-            <LogOut className="h-3.5 w-3.5" />
+            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Keluar</span>
           </Button>
         </div>

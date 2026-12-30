@@ -163,37 +163,39 @@ export default async function PendaftaranAdminDinasPage(props: { searchParams: P
         <Card className="bg-card/50 border-dashed shadow-none rounded-3xl overflow-hidden">
           <CardContent className="p-16 flex flex-col items-center justify-center text-center">
             <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
-              <FileText className="h-10 w-10 text-muted-foreground/40" />
+              <FileText className="h-10 w-10 text-muted-foreground" aria-hidden="true" />
             </div>
-            <h3 className="text-xl font-bold text-foreground mb-2">Belum ada pendaftar</h3>
+            <h2 className="text-xl font-bold text-foreground mb-2">Belum ada pendaftar</h2>
             <p className="text-muted-foreground max-w-md">
               Belum ada pendaftar untuk lowongan magang Anda saat ini.
             </p>
           </CardContent>
         </Card>
       ) : (
+        <>
+        <h2 className="sr-only">Daftar Pendaftar Masuk</h2>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {pendaftaranList.map((p) => (
             <Card key={p.id} className="bg-card/50 backdrop-blur-xl border-border/50 shadow-sm hover:shadow-md hover:border-indigo-500/30 transition-all duration-300 group overflow-hidden rounded-3xl flex flex-col">
               <div className="p-6 flex-1 flex flex-col">
                 <div className="flex items-start justify-between gap-4 mb-4">
-                  <div className="p-3 bg-indigo-500/10 rounded-2xl text-indigo-600 dark:text-indigo-400 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300 shrink-0">
-                    <User className="w-5 h-5" />
+                  <div className="p-3 bg-indigo-500/10 rounded-2xl text-indigo-700 dark:text-indigo-400 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300 shrink-0">
+                    <User className="w-5 h-5" aria-hidden="true" />
                   </div>
                   <span className={`px-2.5 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider border shrink-0 ${
-                    p.status === "PENDING" ? "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-500" :
-                    p.status === "REVIEW" ? "bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-blue-500" :
-                    p.status === "SELESAI" ? "bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-500/10 dark:text-purple-500" :
-                    p.status === "DITERIMA" ? "bg-teal-100 text-teal-700 border-teal-200 dark:bg-teal-500/10 dark:text-teal-500" :
-                    "bg-red-100 text-red-700 border-red-200 dark:bg-red-500/10 dark:text-red-500"
+                    p.status === "PENDING" ? "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400" :
+                    p.status === "REVIEW" ? "bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-blue-400" :
+                    p.status === "SELESAI" ? "bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-500/10 dark:text-purple-400" :
+                    p.status === "DITERIMA" ? "bg-teal-100 text-teal-700 border-teal-200 dark:bg-teal-500/10 dark:text-teal-400" :
+                    "bg-red-100 text-red-700 border-red-200 dark:bg-red-500/10 dark:text-red-400"
                   }`}>
                     {p.status}
                   </span>
                 </div>
                 
-                <h4 className="text-lg font-bold text-foreground mb-3 line-clamp-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                <h3 className="text-lg font-bold text-foreground mb-3 line-clamp-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                   {p.user.namaLengkap}
-                </h4>
+                </h3>
                 
                 <div className="space-y-2 text-sm text-muted-foreground mb-6 flex-1">
                   <p className="flex items-start gap-2">
@@ -299,6 +301,7 @@ export default async function PendaftaranAdminDinasPage(props: { searchParams: P
             </Card>
           ))}
         </div>
+        </>
       )}
 
       {totalPages > 1 && (

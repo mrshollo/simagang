@@ -41,13 +41,13 @@ export default async function DashboardLayout({
           </div>
           <footer className="w-full py-4 px-6 mt-auto border-t border-border/50 bg-background/30 backdrop-blur-sm">
             <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-              <p className="text-xs font-medium text-muted-foreground/80 text-center md:text-left">
+              <p className="text-xs font-medium text-muted-foreground text-center md:text-left">
                 {config?.footerText || "Pemkab Bekasi Magang Portal © 2026"}
               </p>
               
-              <div className="flex flex-wrap justify-center items-center gap-4 text-xs font-medium text-muted-foreground/80">
+              <div className="flex flex-wrap justify-center items-center gap-4 text-xs font-medium text-muted-foreground">
                 {(config?.contactEmail || config?.contactPhone) && (
-                  <span className="hidden md:inline-block opacity-70">Pusat Bantuan:</span>
+                  <span className="hidden md:inline-block">Pusat Bantuan:</span>
                 )}
                 
                 {config?.contactEmail && (

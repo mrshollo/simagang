@@ -27,10 +27,11 @@ export function PaginationControls({
       <Button
         variant="outline"
         size="icon"
+        aria-label="Halaman sebelumnya"
         onClick={() => handlePageChange(currentPage - 1)}
         disabled={currentPage <= 1}
       >
-        <ChevronLeft className="h-4 w-4" />
+        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
       </Button>
       
       <div className="text-sm font-medium">
@@ -40,10 +41,11 @@ export function PaginationControls({
       <Button
         variant="outline"
         size="icon"
+        aria-label="Halaman berikutnya"
         onClick={() => handlePageChange(currentPage + 1)}
         disabled={currentPage >= totalPages}
       >
-        <ChevronRight className="h-4 w-4" />
+        <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </Button>
     </div>
   );

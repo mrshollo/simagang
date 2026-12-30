@@ -86,18 +86,18 @@ export default async function MahasiswaPendaftaran(props: { searchParams: Promis
         <Card className="bg-card/50 border-border/50 border-dashed shadow-sm rounded-2xl overflow-hidden">
           <CardContent className="p-10 flex flex-col items-center justify-center text-center">
             <div className="h-20 w-20 rounded-full bg-muted flex items-center justify-center mb-4 border border-border">
-               {q ? <Search className="h-8 w-8 text-muted-foreground/50" /> : <FileText className="h-8 w-8 text-muted-foreground/50" />}
+               {q ? <Search className="h-8 w-8 text-muted-foreground" aria-hidden="true" /> : <FileText className="h-8 w-8 text-muted-foreground" aria-hidden="true" />}
             </div>
-            <h3 className="text-lg font-bold text-foreground mb-2">
+            <h2 className="text-lg font-bold text-foreground mb-2">
               {q ? "Pencarian tidak ditemukan" : "Belum ada riwayat lamaran"}
-            </h3>
+            </h2>
             <p className="text-sm text-muted-foreground max-w-md mb-6">
               {q ? `Tidak ada lamaran yang cocok dengan kata kunci "${q}".` : "Kembangkan karirmu dan mulai pengalaman magang pertamamu di Instansi Pemerintahan sekarang juga."}
             </p>
             {!q && (
               <Link href="/lowongan">
-                <Button className="bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl shadow-lg shadow-emerald-500/20 px-6">
-                  <Search className="w-4 h-4 mr-2" /> Cari Lowongan Magang
+                <Button className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-lg shadow-emerald-500/20 px-6">
+                  <Search className="w-4 h-4 mr-2" aria-hidden="true" /> Cari Lowongan Magang
                 </Button>
               </Link>
             )}
@@ -105,6 +105,7 @@ export default async function MahasiswaPendaftaran(props: { searchParams: Promis
         </Card>
       ) : (
         <>
+          <h2 className="sr-only">Daftar Pendaftaran Magang</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {pendaftaranList.map((p) => {
               return (
@@ -113,12 +114,12 @@ export default async function MahasiswaPendaftaran(props: { searchParams: Promis
                     <div className="p-5 md:p-6 flex-1 flex flex-col">
                       <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3">
                         <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border uppercase tracking-wider ${
-                          p.status === "PENDING" ? "bg-amber-500/10 text-amber-600 border-amber-500/20" :
-                          p.status === "REVIEW" ? "bg-blue-500/10 text-blue-600 border-blue-500/20" :
-                          p.status === "SELESAI" ? "bg-purple-500/10 text-purple-600 border-purple-500/20" :
-                          p.status === "DITERIMA" ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" :
-                          p.status === "DIBATALKAN" ? "bg-gray-500/10 text-gray-600 border-gray-500/20" :
-                          "bg-red-500/10 text-red-600 border-red-500/20"
+                          p.status === "PENDING" ? "bg-amber-500/10 text-amber-800 dark:text-amber-400 border-amber-500/20" :
+                          p.status === "REVIEW" ? "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20" :
+                          p.status === "SELESAI" ? "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20" :
+                          p.status === "DITERIMA" ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20" :
+                          p.status === "DIBATALKAN" ? "bg-gray-500/10 text-gray-700 dark:text-gray-300 border-gray-500/20" :
+                          "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20"
                         }`}>
                           {p.status === "PENDING" && <Clock className="w-3 h-3" />}
                           {p.status === "REVIEW" && <Search className="w-3 h-3" />}
@@ -132,7 +133,7 @@ export default async function MahasiswaPendaftaran(props: { searchParams: Promis
                           
                           {p.status === "DITERIMA" && (
                             permohonanPending && permohonanPending.lowonganAsalId === p.lowonganId ? (
-                              <div className="text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 px-2 py-1 rounded-md border border-emerald-200 dark:border-emerald-900 flex items-center gap-1" title="Menunggu persetujuan pindah divisi">
+                              <div className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-2 py-1 rounded-md border border-emerald-200 dark:border-emerald-900 flex items-center gap-1" title="Menunggu persetujuan pindah divisi">
                                 <ArrowRightLeft className="w-3 h-3" /> Memproses Pindah
                               </div>
                             ) : (

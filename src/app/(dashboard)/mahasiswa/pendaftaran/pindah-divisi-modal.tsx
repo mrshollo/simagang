@@ -70,7 +70,7 @@ export function PindahDivisiModal({ dinasId, currentLowonganId, lowonganName }: 
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button variant="outline" size="sm" className="gap-1.5 h-7 px-2 text-xs border-emerald-500/30 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700 dark:hover:bg-emerald-950/30" />
+          <Button variant="outline" size="sm" className="gap-1.5 h-7 px-2 text-xs border-emerald-500/30 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800 dark:text-emerald-400 dark:hover:bg-emerald-950/30" />
         }
       >
         <ArrowRightLeft className="w-3.5 h-3.5" /> Pindah Divisi

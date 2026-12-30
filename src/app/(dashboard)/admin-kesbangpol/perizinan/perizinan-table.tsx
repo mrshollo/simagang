@@ -24,9 +24,10 @@ export function PerizinanTable({ initialData }: { initialData: any[] }) {
       <CardContent className="p-0">
         <div className="p-4 border-b border-border flex flex-wrap gap-4 justify-between items-center bg-muted/20">
           <div className="flex items-center max-w-sm w-full h-10 bg-background rounded-xl border border-border focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 px-3 transition-all">
-            <Search className="h-4 w-4 text-muted-foreground shrink-0 mr-2.5 pointer-events-none" />
+            <Search className="h-4 w-4 text-muted-foreground shrink-0 mr-2.5 pointer-events-none" aria-hidden="true" />
             <input 
               type="text" 
+              aria-label="Cari nama mahasiswa atau kampus"
               placeholder="Cari nama atau kampus..." 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -57,10 +58,10 @@ export function PerizinanTable({ initialData }: { initialData: any[] }) {
                   <td className="px-6 py-4 text-muted-foreground">{item.pendaftaran.lowongan.dinas.namaDinas}</td>
                   <td className="px-6 py-4">
                     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
-                      item.status === 'PENDING' ? 'bg-amber-500/10 text-amber-600 border-amber-500/20' :
-                      item.status === 'REVIEW' ? 'bg-blue-500/10 text-blue-600 border-blue-500/20' :
-                      item.status === 'DISETUJUI' ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20' :
-                      'bg-red-500/10 text-red-600 border-red-500/20'
+                      item.status === 'PENDING' ? 'bg-amber-500/10 text-amber-800 dark:text-amber-400 border-amber-500/20' :
+                      item.status === 'REVIEW' ? 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20' :
+                      item.status === 'DISETUJUI' ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20' :
+                      'bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20'
                     }`}>
                       {item.status}
                     </span>
@@ -208,8 +209,9 @@ function ReviewModal({ selected, onClose, onUpdated }: { selected: any, onClose:
           </div>
 
           <div>
-            <label className="text-xs text-muted-foreground font-semibold uppercase mb-2 block">Catatan Tambahan (Opsional)</label>
+            <label htmlFor="catatan-kesbangpol" className="text-xs text-muted-foreground font-semibold uppercase mb-2 block">Catatan Tambahan (Opsional)</label>
             <textarea
+              id="catatan-kesbangpol"
               className="w-full bg-background border border-border rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
               rows={3}
               placeholder="Tulis alasan penolakan atau catatan lainnya..."
