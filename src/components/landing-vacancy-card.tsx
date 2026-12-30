@@ -115,7 +115,7 @@ export function LandingVacancyCard({ item }: LandingVacancyCardProps) {
           </h3>
 
           {/* Job Description Snippet */}
-          <p className="text-xs md:text-sm text-muted-foreground/90 line-clamp-2 leading-relaxed font-normal mb-4">
+          <p className="text-xs md:text-sm text-muted-foreground line-clamp-2 leading-relaxed font-normal mb-4">
             {item.deskripsi}
           </p>
 
@@ -123,15 +123,15 @@ export function LandingVacancyCard({ item }: LandingVacancyCardProps) {
           <div className="bg-muted/40 rounded-2xl p-3 border border-border/50 space-y-2 mb-2">
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground font-medium flex items-center gap-1.5">
-                <Users className="h-3.5 w-3.5 text-emerald-500" />
+                <Users className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                 Kuota Peserta
               </span>
               <span className={`font-black ${
                 isFull 
-                  ? 'text-red-500' 
+                  ? 'text-red-700 dark:text-red-400' 
                   : slotsLeft <= 2 
-                  ? 'text-amber-500' 
-                  : 'text-emerald-600 dark:text-emerald-400'
+                  ? 'text-amber-700 dark:text-amber-400' 
+                  : 'text-emerald-700 dark:text-emerald-400'
               }`}>
                 {isFull ? '0 Tersisa' : `Sisa ${slotsLeft} dari ${item.kuota}`}
               </span>
@@ -170,7 +170,7 @@ export function LandingVacancyCard({ item }: LandingVacancyCardProps) {
             className={`h-8 px-3.5 rounded-xl font-bold text-xs gap-1.5 transition-all group-hover:translate-x-0.5 ${
               isFull 
                 ? 'text-muted-foreground hover:bg-muted' 
-                : 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10'
+                : 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10'
             }`}
           >
             <span>Detail</span>

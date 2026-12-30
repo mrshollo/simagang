@@ -24,6 +24,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `Eksplorasi Lowongan Magang - ${appName} Kabupaten Bekasi`,
     description: "Temukan lowongan magang resmi dari berbagai Dinas dan Instansi Pemerintah Kabupaten Bekasi secara terbuka, transparan, dan tanpa dipungut biaya.",
+    alternates: {
+      canonical: "/lowongan",
+    },
     openGraph: {
       title: `Lowongan Magang Resmi - ${appName} Kabupaten Bekasi`,
       description: "Jelajahi puluhan posisi magang resmi di lingkungan Pemerintah Kabupaten Bekasi.",
@@ -87,6 +90,8 @@ export default async function LowonganPublicPage() {
               <img 
                 src={config.appLogo} 
                 alt="Logo" 
+                width={34}
+                height={40}
                 className="max-h-full max-w-full object-contain drop-shadow-md group-hover:scale-105 transition-transform duration-300" 
               />
             </div>
@@ -106,11 +111,12 @@ export default async function LowonganPublicPage() {
         </Link>
 
         {/* Header Nav Actions */}
-        <nav className="flex items-center gap-2 sm:gap-3">
-          <Link href="/">
-            <Button variant="ghost" className="text-muted-foreground hover:text-foreground hover:bg-muted/70 rounded-xl gap-2 text-xs font-bold px-3.5 h-9">
-              <ArrowLeft className="h-4 w-4" />
+        <nav aria-label="Navigasi halaman lowongan" className="flex items-center gap-2 sm:gap-3">
+          <Link href="/" aria-label="Kembali ke beranda">
+            <Button variant="ghost" aria-label="Kembali ke beranda" className="text-muted-foreground hover:text-foreground hover:bg-muted/70 rounded-xl gap-2 text-xs font-bold px-3.5 h-9">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">Beranda</span>
+              <span className="sm:hidden sr-only">Beranda</span>
             </Button>
           </Link>
 
@@ -138,7 +144,7 @@ export default async function LowonganPublicPage() {
           {/* Streamlined Hero Banner Section */}
           <div className="text-center max-w-3xl mx-auto space-y-3 sm:space-y-4">
             {/* Top Pill Badge */}
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-card/90 border border-emerald-500/30 text-[11px] sm:text-xs font-bold text-emerald-600 dark:text-emerald-400 shadow-sm backdrop-blur-md">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-card/90 border border-emerald-500/30 text-[11px] sm:text-xs font-bold text-emerald-700 dark:text-emerald-400 shadow-sm backdrop-blur-md">
               <Compass className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-emerald-500 animate-spin" style={{ animationDuration: '8s' }} />
               <span>Eksplorasi Magang Resmi Pemkab Bekasi</span>
             </div>
@@ -158,16 +164,16 @@ export default async function LowonganPublicPage() {
 
             {/* Compact Ribbon for Mobile */}
             <div className="flex sm:hidden items-center justify-center gap-2 text-xs font-semibold text-muted-foreground py-1.5 px-3 rounded-2xl bg-card/80 border border-border/70 mx-auto w-fit shadow-sm">
-              <span className="text-foreground font-black flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                <Briefcase className="w-3.5 h-3.5" /> {totalPositions} Posisi
+              <span className="font-black flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+                <Briefcase className="w-3.5 h-3.5" aria-hidden="true" /> {totalPositions} Posisi
               </span>
               <span className="text-border">•</span>
-              <span className="text-foreground font-black flex items-center gap-1 text-teal-600 dark:text-teal-400">
-                <Users className="w-3.5 h-3.5" /> {totalSlotsLeft} Slot
+              <span className="font-black flex items-center gap-1 text-teal-700 dark:text-teal-400">
+                <Users className="w-3.5 h-3.5" aria-hidden="true" /> {totalSlotsLeft} Slot
               </span>
               <span className="text-border">•</span>
-              <span className="text-foreground font-black flex items-center gap-1 text-blue-600 dark:text-blue-400">
-                <Building2 className="w-3.5 h-3.5" /> {uniqueDinasCount} Dinas
+              <span className="font-black flex items-center gap-1 text-blue-700 dark:text-blue-400">
+                <Building2 className="w-3.5 h-3.5" aria-hidden="true" /> {uniqueDinasCount} Dinas
               </span>
             </div>
 

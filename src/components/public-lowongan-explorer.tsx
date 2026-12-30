@@ -296,6 +296,7 @@ export default function PublicLowonganExplorer({ items }: { items: LowonganItem[
       </div>
 
       {/* Vacancies Grid */}
+      <h2 className="sr-only">Daftar Lowongan Magang</h2>
       {sortedItems.length === 0 ? (
         <div className="text-center py-20 px-6 bg-card/60 backdrop-blur-xl border border-border/70 rounded-3xl shadow-sm space-y-4">
           <div className="h-16 w-16 bg-muted/80 rounded-2xl flex items-center justify-center mx-auto text-muted-foreground border border-border/60">
