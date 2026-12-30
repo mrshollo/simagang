@@ -6,6 +6,13 @@ import { Loader2 } from "lucide-react";
 export const metadata = {
   title: "Atur Ulang Kata Sandi - SIMAGANG",
   description: "Atur ulang kata sandi akun SIMAGANG Anda.",
+  alternates: {
+    canonical: "/reset-password",
+  },
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default async function ResetPasswordPage() {

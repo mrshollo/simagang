@@ -111,7 +111,7 @@ export default function LoginPage() {
           {/* Logo */}
           <div className="text-center mb-8 flex flex-col items-center">
             {appLogo ? (
-              <img src={appLogo} alt="Logo" className="h-16 w-16 mb-4 drop-shadow-md" />
+              <img src={appLogo} alt="Logo SIMAGANG" width={64} height={64} className="h-16 w-16 mb-4 drop-shadow-md object-contain" />
             ) : (
               <div className="h-16 w-16 rounded-2xl bg-emerald-50 flex items-center justify-center mb-4 text-emerald-600 border border-emerald-100">
                 <Building2 className="h-8 w-8" />
@@ -190,6 +190,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
                   className="absolute right-3.5 top-3.5 text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

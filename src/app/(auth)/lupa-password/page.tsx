@@ -6,6 +6,9 @@ import { Loader2 } from "lucide-react";
 export const metadata = {
   title: "Lupa Kata Sandi - SIMAGANG",
   description: "Dapatkan tautan pemulihan kata sandi akun SIMAGANG Anda.",
+  alternates: {
+    canonical: "/lupa-password",
+  },
 };
 
 export default async function LupaPasswordPage() {

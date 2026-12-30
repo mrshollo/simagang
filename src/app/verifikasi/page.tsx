@@ -32,15 +32,17 @@ export default function VerifikasiSearchPage() {
           <img
             src={PEMKAB_BEKASI_LOGO}
             alt="Logo Pemkab Bekasi"
+            width={48}
+            height={56}
             className="w-12 h-14 object-contain shrink-0 drop-shadow"
           />
           <div className="min-w-0">
-            <h2 className="text-xs font-black uppercase tracking-wider text-emerald-100">
+            <p className="text-xs font-black uppercase tracking-wider text-emerald-100">
               Pemerintah Kabupaten Bekasi
-            </h2>
-            <h3 className="text-sm font-extrabold truncate">
+            </p>
+            <p className="text-sm font-extrabold truncate">
               SIMAGANG • Verifikasi Dokumen
-            </h3>
+            </p>
             <p className="text-[10px] text-emerald-200/90 leading-tight mt-0.5">
               Portal Pengecekan Keaslian Kartu Peserta Magang
             </p>
@@ -67,6 +69,7 @@ export default function VerifikasiSearchPage() {
             <div className="relative">
               <input
                 type="text"
+                aria-label="ID Registrasi peserta magang"
                 value={identifier}
                 onChange={(e) => {
                   setIdentifier(e.target.value);
